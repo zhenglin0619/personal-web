@@ -3,11 +3,13 @@
 import type { ClusterId, Palette } from "./types";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 type Props = {
   activeCluster: ClusterId;
   palette: Palette;
+  /** Multiplier for point-cloud spread (cluster “size” in space). Default 1. */
+  clusterSpreadMultiplier?: number;
 };
 
 type PointsRefs = Record<ClusterId, THREE.Points | null>;
@@ -19,14 +21,30 @@ const clusterCenters: Record<ClusterId, [number, number, number]> = {
   art: [0.0, 1.4, 3.2],
 };
 
+// Fixed pillar colors (requested: green, blue, red, yellow).
+// Mood toggle still re-tints the background cloud, but pillar hues stay distinct.
+const clusterColors: Record<ClusterId, string> = {
+  education: "#5eb8ff", // clear, vivid blue
+  experience: "#00ff41", // green
+  research: "#ff3b30", // red
+  art: "#ffd84d", // yellow
+};
+
 const cameraOffsets: Record<ClusterId, [number, number, number]> = {
   education: [0.0, 0.6, 7.2],
   experience: [0.0, 0.4, 7.2],
-  research: [0.0, 0.5, 7.2],
+  // Research: camera from elevated front-right for a clear view of the red cluster.
+  research: [-2.4, -2.2, -5.4],
   art: [0.0, 0.5, 7.2],
 };
 
-function makeClusterGeometry(seed: number, center: [number, number, number], count: number, spread: number) {
+function makeClusterGeometry(
+  seed: number,
+  center: [number, number, number],
+  count: number,
+  spread: number,
+  includeFlickerAttrs: boolean,
+) {
   // Simple deterministic-ish RNG so the scene is stable across reloads.
   let t = seed;
   const rand = () => {
@@ -54,11 +72,113 @@ function makeClusterGeometry(seed: number, center: [number, number, number], cou
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+
+  if (includeFlickerAttrs) {
+    const flickerPhase = new Float32Array(count);
+    const pointAlpha = new Float32Array(count);
+    let fp = seed + 999;
+    const randPhase = () => {
+      fp = (fp * 1664525 + 1013904223) % 4294967296;
+      return (fp / 4294967296) * Math.PI * 2;
+    };
+    for (let i = 0; i < count; i++) {
+      flickerPhase[i] = randPhase();
+      pointAlpha[i] = 1;
+    }
+    geometry.setAttribute("flickerPhase", new THREE.BufferAttribute(flickerPhase, 1));
+    geometry.setAttribute("pointAlpha", new THREE.BufferAttribute(pointAlpha, 1));
+  }
+
   return geometry;
 }
 
-function SceneContent({ activeCluster, palette }: Props) {
+function makeClusterPointsMaterial(color: string) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      color: { value: new THREE.Color(color) },
+      opacity: { value: 0.4 },
+      pointSize: { value: 0.18 },
+      scale: { value: 280 },
+    },
+    vertexShader: `
+      uniform float pointSize;
+      uniform float scale;
+      attribute float pointAlpha;
+      varying float vAlpha;
+      void main() {
+        vAlpha = pointAlpha;
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        float dist = max(0.001, -mvPosition.z);
+        gl_PointSize = pointSize * scale / dist;
+        gl_Position = projectionMatrix * mvPosition;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 color;
+      uniform float opacity;
+      varying float vAlpha;
+      void main() {
+        if (vAlpha < 0.02) discard;
+        vec2 cxy = 2.0 * gl_PointCoord - 1.0;
+        float r = length(cxy);
+        if (r > 1.0) discard;
+        float soft = 1.0 - smoothstep(0.55, 1.0, r);
+        gl_FragColor = vec4(color, opacity * vAlpha * soft);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+  });
+}
+
+function clonePositions(geometry: THREE.BufferGeometry) {
+  const src = geometry.attributes.position.array as Float32Array;
+  return new Float32Array(src);
+}
+
+function applyPointWobble(
+  geometry: THREE.BufferGeometry,
+  base: Float32Array,
+  elapsed: number,
+  speed: number,
+  amplitude: number,
+) {
+  const pos = geometry.attributes.position.array as Float32Array;
+  const n = pos.length;
+  for (let i = 0; i < n; i += 3) {
+    const phase = base[i] * 0.22 + base[i + 1] * 0.17 + base[i + 2] * 0.19;
+    pos[i] = base[i] + Math.sin(elapsed * speed + phase) * amplitude;
+    pos[i + 1] = base[i + 1] + Math.cos(elapsed * speed * 0.88 + phase * 1.2) * amplitude * 0.85;
+    pos[i + 2] = base[i + 2] + Math.sin(elapsed * speed * 0.92 + phase * 0.75) * amplitude;
+  }
+  geometry.attributes.position.needsUpdate = true;
+}
+
+/** Random-ish blink: each point has its own phase and rate so they pop in/out independently. */
+function applyPointFlicker(geometry: THREE.BufferGeometry, t: number) {
+  const phaseAttr = geometry.getAttribute("flickerPhase") as THREE.BufferAttribute | undefined;
+  const alphaAttr = geometry.getAttribute("pointAlpha") as THREE.BufferAttribute | undefined;
+  if (!phaseAttr || !alphaAttr) return;
+  const phases = phaseAttr.array as Float32Array;
+  const alphas = alphaAttr.array as Float32Array;
+  const n = alphas.length;
+  for (let i = 0; i < n; i++) {
+    const p = phases[i];
+    const w = 0.42 + (Math.sin(p * 12.9898) * 0.5 + 0.5) * 1.95;
+    const s1 = Math.sin(t * w + p);
+    const s2 = Math.cos(t * w * 1.31 + p * 2.17);
+    const c = (s1 + s2) * 0.45;
+    if (c < -0.52) alphas[i] = 0;
+    else if (c < -0.12) alphas[i] = (c + 0.52) / 0.4;
+    else alphas[i] = 1;
+  }
+  alphaAttr.needsUpdate = true;
+}
+
+function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: Props) {
   const groupRef = useRef<THREE.Group | null>(null);
+  const bgPointsRef = useRef<THREE.Points | null>(null);
 
   const pointsRefs = useRef<PointsRefs>({
     education: null,
@@ -81,18 +201,39 @@ function SceneContent({ activeCluster, palette }: Props) {
     } satisfies Record<ClusterId, THREE.Vector3>;
   }, [eduCenter, expCenter, resCenter, artCenter]);
 
+  const m = Math.min(2.4, Math.max(0.35, clusterSpreadMultiplier));
+
   const bgGeometry = useMemo(() => {
-    return makeClusterGeometry(1337, [0, 0.9, 0], 1600, 10.5);
-  }, []);
+    return makeClusterGeometry(1337, [0, 0.9, 0], 1600, 10.5 * m, false);
+  }, [m]);
 
   const clusterGeometries = useMemo(() => {
+    const spread = 1.9 * m;
     return {
-      education: makeClusterGeometry(1, clusterCenters.education, 900, 1.9),
-      experience: makeClusterGeometry(2, clusterCenters.experience, 900, 1.9),
-      research: makeClusterGeometry(3, clusterCenters.research, 900, 1.9),
-      art: makeClusterGeometry(4, clusterCenters.art, 900, 1.9),
+      education: makeClusterGeometry(1, clusterCenters.education, 900, spread, true),
+      experience: makeClusterGeometry(2, clusterCenters.experience, 900, spread, true),
+      research: makeClusterGeometry(3, clusterCenters.research, 900, spread, true),
+      art: makeClusterGeometry(4, clusterCenters.art, 900, spread, true),
     } satisfies Record<ClusterId, THREE.BufferGeometry>;
-  }, []);
+  }, [m]);
+
+  useEffect(() => {
+    return () => {
+      bgGeometry.dispose();
+      (Object.values(clusterGeometries) as THREE.BufferGeometry[]).forEach((g) => g.dispose());
+    };
+  }, [bgGeometry, clusterGeometries]);
+
+  const wobbleBases = useMemo(
+    () => ({
+      bg: clonePositions(bgGeometry),
+      education: clonePositions(clusterGeometries.education),
+      experience: clonePositions(clusterGeometries.experience),
+      research: clonePositions(clusterGeometries.research),
+      art: clonePositions(clusterGeometries.art),
+    }),
+    [bgGeometry, clusterGeometries],
+  );
 
   // Materials depend on palette (mood toggle).
   const { bgMat, mats } = useMemo(() => {
@@ -104,24 +245,14 @@ function SceneContent({ activeCluster, palette }: Props) {
       depthWrite: false,
     });
 
-    const makeClusterMat = (color: string) =>
-      new THREE.PointsMaterial({
-        color,
-        size: 0.04,
-        transparent: true,
-        opacity: 0.12,
-        depthWrite: false,
-      });
-
     return {
       bgMat: bgMatLocal,
       mats: {
-        education: makeClusterMat(palette.primary),
-        // experience is treated as the "secondary" pillar for MVP.
-        experience: makeClusterMat(palette.secondary),
-        research: makeClusterMat(palette.primary),
-        art: makeClusterMat(palette.secondary),
-      } satisfies Record<ClusterId, THREE.PointsMaterial>,
+        education: makeClusterPointsMaterial(clusterColors.education),
+        experience: makeClusterPointsMaterial(clusterColors.experience),
+        research: makeClusterPointsMaterial(clusterColors.research),
+        art: makeClusterPointsMaterial(clusterColors.art),
+      } satisfies Record<ClusterId, THREE.ShaderMaterial>,
     };
   }, [palette]);
 
@@ -129,6 +260,31 @@ function SceneContent({ activeCluster, palette }: Props) {
   const tmpCam = useMemo(() => new THREE.Vector3(0, 0, 0), []);
 
   useFrame((state) => {
+    const t = state.clock.elapsedTime;
+
+    // Latent drift on point positions (base positions from cache; stronger motion reads clearly on screen).
+    if (bgPointsRef.current?.geometry) {
+      applyPointWobble(bgPointsRef.current.geometry, wobbleBases.bg, t, 1.15, 0.14);
+    }
+    (Object.keys(pointsRefs.current) as ClusterId[]).forEach((id) => {
+      const pts = pointsRefs.current[id];
+      if (!pts?.geometry) return;
+      const speeds: Record<ClusterId, number> = {
+        education: 1.55,
+        experience: 1.35,
+        research: 1.65,
+        art: 1.42,
+      };
+      const amps: Record<ClusterId, number> = {
+        education: 0.095,
+        experience: 0.09,
+        research: 0.105,
+        art: 0.092,
+      };
+      applyPointWobble(pts.geometry, wobbleBases[id], t, speeds[id], amps[id]);
+      applyPointFlicker(pts.geometry, t);
+    });
+
     // Mouse-reactive feel: rotate the whole latent space subtly.
     if (groupRef.current) {
       groupRef.current.rotation.x = state.pointer.y * 0.16;
@@ -149,17 +305,24 @@ function SceneContent({ activeCluster, palette }: Props) {
     (Object.keys(pointsRefs.current) as ClusterId[]).forEach((id) => {
       const pts = pointsRefs.current[id];
       if (!pts) return;
-      const mat = pts.material as THREE.PointsMaterial;
+      const mat = pts.material as THREE.ShaderMaterial;
       const isActive = id === activeCluster;
-      mat.opacity = isActive ? 0.95 : 0.10;
-      mat.size = isActive ? 0.06 : 0.038;
-      mat.needsUpdate = true;
+
+      mat.uniforms.opacity.value = isActive ? 0.92 : 0.26;
+      mat.uniforms.pointSize.value = isActive ? 0.42 : 0.24;
+      pts.renderOrder = isActive ? 10 : 1;
     });
   });
 
   return (
     <group ref={groupRef}>
-      <points geometry={bgGeometry} material={bgMat} />
+      <points
+        ref={(el) => {
+          bgPointsRef.current = el as unknown as THREE.Points;
+        }}
+        geometry={bgGeometry}
+        material={bgMat}
+      />
 
       <points
         geometry={clusterGeometries.education}
@@ -193,7 +356,11 @@ function SceneContent({ activeCluster, palette }: Props) {
   );
 }
 
-export default function LatentSpaceScene({ activeCluster, palette }: Props) {
+export default function LatentSpaceScene({
+  activeCluster,
+  palette,
+  clusterSpreadMultiplier = 1,
+}: Props) {
   return (
     <Canvas
       dpr={[1, 2]}
@@ -203,7 +370,11 @@ export default function LatentSpaceScene({ activeCluster, palette }: Props) {
         gl.setClearColor(0x000000, 0);
       }}
     >
-      <SceneContent activeCluster={activeCluster} palette={palette} />
+      <SceneContent
+        activeCluster={activeCluster}
+        palette={palette}
+        clusterSpreadMultiplier={clusterSpreadMultiplier}
+      />
     </Canvas>
   );
 }

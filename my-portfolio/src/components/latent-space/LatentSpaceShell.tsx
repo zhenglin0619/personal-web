@@ -2,9 +2,18 @@
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
+import { FileText, Github, Linkedin, Mail } from "lucide-react";
 import LatentSpaceScene from "./LatentSpaceScene";
 import type { ClusterId, Palette } from "./types";
-import { paletteFromWeather } from "./moodPalette";
+
+/** Update these URLs to match your profiles and files. */
+const CONTACT_BAR = {
+  github: "https://github.com/zhenglin0619",
+  linkedin: "https://www.linkedin.com/in/zhenglin-wang",
+  email: "mailto:zlwang@bu.edu",
+  resume: "/wang_zhenglin_resume.pdf",
+};
 
 const DEFAULT_PALETTE: Palette = {
   primary: "#0070f3",
@@ -13,194 +22,294 @@ const DEFAULT_PALETTE: Palette = {
   secondaryDim: "#007e2a",
 };
 
-type WeatherResponse = {
-  weatherCode: number | null;
-  temperatureC: number | null;
-  time: string | null;
-};
-
 type ClusterContent = {
   title: string;
   tagline: string;
   description: string;
+  details?: string[];
+  itemNodes?: Array<{
+    label: string;
+    summary: string;
+    details?: string[];
+  }>;
 };
 
 const clusterContent: Record<ClusterId, ClusterContent> = {
   education: {
     title: "Education",
-    tagline: "Probability meets rigor.",
-    description: "MVP placeholder for your education highlights.",
+    tagline: "",
+    description:
+      "Boston University — Bachelor of Arts in Applied Mathematics, Minor in Computer Science.",
+    itemNodes: [
+      {
+        label: "Boston University",
+        summary:
+          "Bachelor of Arts in Applied Mathematics with a Minor in Computer Science (Jan 2023 - May 2026)",
+        details: [
+          "GPA: 3.92/4.00 · Major GPA: 4.00/4.00",
+          "Honors: Dean's List",
+          "Coursework: Multivariate Calculus, Linear Algebra, Differential Equations, Probability Theory, Mathematical Statistics, Real Analysis, Complex Analysis, Stochastic Processes, Optimization Methods, Advanced Statistical Analysis, Machine Learning, Data Structures, Algorithms, Database Systems, Artificial Intelligence",
+        ],
+      },
+    ],
   },
   experience: {
-    title: "Experience",
-    tagline: "Systems + reliability.",
-    description: "MVP placeholder for your roles and operational impact.",
+    title: "Experiences",
+    tagline: "",
+    description: "Professional experience across teaching support, analytics, and aviation data systems.",
+    itemNodes: [
+      {
+        label: "Teaching Assistant",
+        summary:
+          "Department of Mathematics & Statistics at Boston University (Sep 2025 - Dec 2025) · Boston, MA",
+        details: [
+          "Undergraduate Teaching Assistant for CAS MA121 Calculus for the Life and Social Sciences I",
+          "Helped professors prepare and deliver course materials for a class of 120 students, improving performance and comprehension",
+          "Organized 5 weekly tutorial sessions, offering customized academic support and sharing learning strategies",
+          "Specialized in preparing and designing focused review sessions before each exam",
+        ],
+      },
+      {
+        label: "Data Analyst, Blockfish",
+        summary: "Data Analyst Intern at Blockfish (June 2025 - Aug 2025) · San Jose, CA",
+        details: [
+          "Built SQL query logic and partnered with front-end teammates to design a dashboard monitoring system",
+          "Contributed to Scrum process with two-week sprint cycles, including backlog tracking and task prioritization",
+          "Established SSH remote connections to GPU nodes to monitor real-time status of the MetaY GPU platform, including temperature, power consumption, and load rate",
+          "Reviewed cutting-edge LLM research papers, attended Web 3.0 and AI industry networking events to promote products, and assisted in competitive research",
+        ],
+      },
+      {
+        label: "Data Analyst, Wangyi Air Tickets",
+        summary: "Data Analyst Intern at Chongqing Wangyi Air Tickets Services Co. (July 2024 - Sep 2024) · Chongqing, China",
+        details: [
+          "Participated in development of an internal website for forecasting flight delay rates and delay risk levels",
+          "Integrated and cleaned multi-source data including ticketing system data (8,000 daily), historical flight database, weather information, and airport operational data",
+          "Designed three statistical algorithms for delay forecasting based on historical patterns",
+          "Reduced annual data procurement costs by approximately 30% - 35% for the company",
+        ],
+      },
+    ],
   },
   research: {
-    title: "Research",
-    tagline: "Noise-aware reasoning.",
-    description: "MVP placeholder for k-NN, robust classification, and publications.",
+    title: "Researches",
+    tagline: "",
+    description: "Independent research in robust machine learning and explainable tree-based prediction systems.",
+    itemNodes: [
+      {
+        label: "Noise-Resistant k-NN for Medical Applications",
+        summary:
+          "Research under supervision of Dr. Matthew Neil Moore (Sep 2025 - Present)",
+        details: [
+          "Focused on classification and clustering models, and developed robust machine learning methods resilient to noisy data; current focus on k-NN, with planned extension to k-means clustering",
+          "Incorporated stochastic modeling to improve robustness and real-world applicability",
+          "Delivered a 15-minute presentation at the MAA Northeastern Section academic conference at Sacred Heart University, titled \"A Noise-Resistant k-Nearest Neighbors Classification\"",
+        ],
+      },
+      {
+        label: "Flight Delay Prediction with Tree Models",
+        summary:
+          "Research under supervision of Professor Shlomo Ta'asan (Aug 2025 - Oct 2025)",
+        details: [
+          "Proposed a machine learning pipeline for flight delay prediction at Boston Logan Airport (BOS), centered on four tree-based models: Decision Tree, Random Forest, AdaBoost, and XGBoost",
+          "Used scikit-learn to train tree ensembles with time-aware cross-validation, applied isotonic calibration, and evaluated performance with ROC-AUC and Brier score to set decision thresholds",
+          "Found that XGBoost provided strongest discrimination with ROC-AUC of 0.94 and F1-score of 0.88, while maintaining good probability calibration with Brier score of 0.087",
+          "Explained model behavior with SHAP visualization, identifying wind speed and temporal factors as dominant drivers, providing actionable insights for staffing, incident management, and passenger alerts",
+        ],
+      },
+    ],
   },
   art: {
-    title: "Art",
-    tagline: "Signal as feeling.",
-    description: "MVP placeholder for your music and creative projects.",
+    title: "Projects",
+    tagline: "",
+    description: "Course and personal projects in machine learning, recommendation systems, and interactive applications.",
+    itemNodes: [
+      {
+        label: "Travel Agent Engine with Recommender System",
+        summary: "",
+        details: [
+          "Built a parser to expand travel history strings into per (user, destination) rating rows, merged with destination attributes for data preprocessing",
+          "Implemented seven base classifiers (k-NN, Decision Tree, Random Forest, SVM, KMC, LightGBM, XGBoost) and combined them via stacking with a MLR meta-learner for optimal model weighting",
+          "Designed an interaction layer to assist users in filtering preferred destinations post-recommendation",
+        ],
+      },
+    ],
   },
+};
+
+const clusterColors: Record<ClusterId, string> = {
+  education: "#5eb8ff", // clear, vivid blue
+  experience: "#00ff41", // green
+  research: "#ff3b30", // red
+  art: "#ffd84d", // yellow
 };
 
 const clusterNodes: Array<{ id: ClusterId; nodeClassName: string; label: string }> = [
   {
     id: "education",
-    nodeClassName: "left-10 top-[58%] -translate-y-1/2",
+    nodeClassName: "left-[15%] top-[58%] -translate-y-1/2",
     label: "Education",
   },
   {
     id: "experience",
-    nodeClassName: "right-10 top-[58%] -translate-y-1/2",
-    label: "Experience",
+    nodeClassName: "right-[15%] top-[58%] -translate-y-1/2",
+    label: "Experiences",
   },
   {
     id: "research",
-    nodeClassName: "left-16 top-20",
-    label: "Research",
+    nodeClassName: "left-[21%] top-24",
+    label: "Researches",
   },
   {
     id: "art",
-    nodeClassName: "right-16 top-20",
-    label: "Art",
+    nodeClassName: "right-[21%] top-24",
+    label: "Projects",
   },
 ];
-
-function hourInNewYorkFromISO(iso: string | null): number | null {
-  if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-
-  const hour = d.toLocaleString("en-US", {
-    timeZone: "America/New_York",
-    hour: "2-digit",
-    hour12: false,
-  });
-  const parsed = Number.parseInt(hour, 10);
-  return Number.isNaN(parsed) ? null : parsed;
-}
-
-function weatherCodeLabel(code: number | null) {
-  if (code === null || !Number.isFinite(code)) return "Unknown";
-  if (code === 0 || code === 1 || code === 2) return "Clear";
-  if (code === 3) return "Overcast";
-  if (code === 45 || code === 48) return "Fog";
-  if (code >= 51 && code <= 57) return "Drizzle";
-  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return "Rain";
-  if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return "Snow";
-  if (code >= 95 && code <= 99) return "Thunder";
-  return "Mixed";
-}
 
 type CSSVarStyle = CSSProperties & Record<`--${string}`, string>;
 
 export default function LatentSpaceShell() {
   const [activeCluster, setActiveCluster] = useState<ClusterId>("education");
-  const [palette, setPalette] = useState<Palette>(DEFAULT_PALETTE);
-  const [moodEnabled, setMoodEnabled] = useState(false);
-  const [weatherLoading, setWeatherLoading] = useState(false);
-  const [weather, setWeather] = useState<WeatherResponse>({
-    weatherCode: null,
-    temperatureC: null,
-    time: null,
-  });
-  const [weatherError, setWeatherError] = useState<string | null>(null);
+  const [hasSelectedCluster, setHasSelectedCluster] = useState(false);
+  const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
+  const [now, setNow] = useState<Date | null>(null);
+  /** Scales 3D point-cloud spread (cluster spatial size). */
+  const [clusterSpread, setClusterSpread] = useState(1);
 
   const cssVars = useMemo(() => {
     return {
-      "--accent-blue": palette.primary,
-      "--accent-green": palette.secondary,
-      "--accent-blue-dim": palette.primaryDim,
-      "--accent-green-dim": palette.secondaryDim,
+      "--accent-blue": DEFAULT_PALETTE.primary,
+      "--accent-green": DEFAULT_PALETTE.secondary,
+      "--accent-blue-dim": DEFAULT_PALETTE.primaryDim,
+      "--accent-green-dim": DEFAULT_PALETTE.secondaryDim,
       background: "var(--background)",
     } satisfies CSSVarStyle;
-  }, [palette]);
-
-  useEffect(() => {
-    if (!moodEnabled) {
-      setPalette(DEFAULT_PALETTE);
-      setWeatherError(null);
-      return;
-    }
-
-    let cancelled = false;
-    const run = async () => {
-      setWeatherLoading(true);
-      setWeatherError(null);
-
-      try {
-        const res = await fetch("/api/weather", { method: "GET" });
-        if (!res.ok) throw new Error(`Weather request failed (${res.status})`);
-        const data = (await res.json()) as WeatherResponse;
-
-        if (cancelled) return;
-        setWeather(data);
-
-        const hourLocal = hourInNewYorkFromISO(data.time);
-        const nextPalette = paletteFromWeather({
-          hourLocal: hourLocal ?? 12,
-          weatherCode: data.weatherCode,
-        });
-        setPalette(nextPalette);
-      } catch (e) {
-        if (cancelled) return;
-        setWeatherError(e instanceof Error ? e.message : "Failed to fetch weather");
-        // Keep default palette if weather fetch fails.
-        setPalette(DEFAULT_PALETTE);
-      } finally {
-        if (cancelled) return;
-        setWeatherLoading(false);
-      }
-    };
-
-    run();
-    return () => {
-      cancelled = true;
-    };
-  }, [moodEnabled]);
+  }, []);
 
   const activeContent = clusterContent[activeCluster];
+  const activeClusterColor = clusterColors[activeCluster];
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setNow(new Date());
+    }, 1000);
+
+    return () => {
+      window.clearInterval(id);
+    };
+  }, []);
+
+  const currentTimeText = now
+    ? now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      })
+    : "--:--:--";
+
+  const selectedItem = selectedItemIndex !== null ? activeContent.itemNodes?.[selectedItemIndex] : null;
+  const showBostonLogo =
+    !!selectedItem &&
+    ((activeCluster === "education" && selectedItem.label === "Boston University") ||
+      (activeCluster === "experience" && selectedItem.label === "Teaching Assistant"));
+  const showBlockfishLogo = !!selectedItem && activeCluster === "experience" && selectedItem.label === "Blockfish";
+
+  const clusterSpreadPct = (clusterSpread - 0.35) / (2.4 - 0.35);
 
   return (
     <div className="relative w-screen h-screen overflow-hidden" style={cssVars}>
-      <div className="absolute inset-0">
-        <LatentSpaceScene activeCluster={activeCluster} palette={palette} />
+      <div
+        className="absolute inset-0"
+        onClick={() => {
+          setHasSelectedCluster(false);
+          setSelectedItemIndex(null);
+        }}
+      >
+        <LatentSpaceScene
+          activeCluster={activeCluster}
+          palette={DEFAULT_PALETTE}
+          clusterSpreadMultiplier={clusterSpread}
+        />
       </div>
 
       {/* UI overlay */}
       <div className="absolute inset-0 pointer-events-none">
+        {/* Top-left: vertical contact pill bar */}
+        <div className="absolute left-8 top-8 z-20 flex pointer-events-auto">
+          <div className="flex flex-col items-center gap-1 rounded-full border-2 border-white/25 bg-neutral-900 px-2.5 py-3 shadow-[0_8px_30px_rgba(0,0,0,0.4)]">
+            <a
+              href={CONTACT_BAR.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-12 w-12 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
+              aria-label="GitHub"
+            >
+              <Github className="h-[26px] w-[26px]" strokeWidth={1.75} />
+            </a>
+            <a
+              href={CONTACT_BAR.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-12 w-12 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
+              aria-label="LinkedIn"
+            >
+              <Linkedin className="h-[26px] w-[26px]" strokeWidth={1.75} />
+            </a>
+            <a
+              href={CONTACT_BAR.email}
+              className="flex h-12 w-12 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
+              aria-label="Email"
+            >
+              <Mail className="h-[26px] w-[26px]" strokeWidth={1.75} />
+            </a>
+            <a
+              href={CONTACT_BAR.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-12 w-12 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
+              aria-label="Resume"
+            >
+              <FileText className="h-[26px] w-[26px]" strokeWidth={1.75} />
+            </a>
+          </div>
+        </div>
+
+        {/* Top center greeting */}
+        <div className="absolute top-10 left-1/2 -translate-x-1/2 pointer-events-none">
+          <span className="text-3xl font-semibold tracking-wide text-white/95">Hi, I am Zhenglin!</span>
+        </div>
+
         {/* Nodes */}
         <div className="absolute inset-0 pointer-events-none">
           {clusterNodes.map((node) => {
             const isActive = node.id === activeCluster;
-            const color = isActive
-              ? node.id === "education" || node.id === "research"
-                ? "var(--accent-blue)"
-                : "var(--accent-green)"
-              : "rgba(255,255,255,0.75)";
-            const borderColor = isActive ? color : "rgba(255,255,255,0.18)";
+            const accent = clusterColors[node.id];
+            const color = isActive ? accent : "rgba(255,255,255,0.95)";
+            const borderColor = isActive ? accent : "rgba(255,255,255,0.55)";
+            const outlineGlow = isActive ? `0 0 20px rgba(255,255,255,0.28)` : "none";
 
             return (
               <motion.button
                 key={node.id}
                 type="button"
-                onClick={() => setActiveCluster(node.id)}
-                className={`pointer-events-auto absolute ${node.nodeClassName} rounded-full px-4 py-2 backdrop-blur-md border text-sm font-medium tracking-wide`}
-                initial={false}
-                animate={{
-                  scale: isActive ? 1.06 : 1,
-                  opacity: 1,
+                onClick={() => {
+                  setActiveCluster(node.id);
+                  setHasSelectedCluster(true);
+                  setSelectedItemIndex(null);
                 }}
+                className={`pointer-events-auto absolute ${node.nodeClassName} rounded-full border-2 px-4 py-2 backdrop-blur-md text-sm font-semibold tracking-wide`}
                 style={{
                   color,
                   borderColor,
-                  background: isActive ? "rgba(0,0,0,0.38)" : "rgba(0,0,0,0.22)",
+                  background: isActive ? "rgba(0,0,0,0.55)" : "rgba(0,0,0,0.42)",
+                  boxShadow: outlineGlow,
+                  transform: isActive ? "scale(1.06)" : "scale(1)",
+                  opacity: 1,
                 }}
+                whileHover={{ scale: 1.08 }}
+                transition={{ type: "spring", stiffness: 400, damping: 17 }}
               >
                 {node.label}
               </motion.button>
@@ -208,63 +317,51 @@ export default function LatentSpaceShell() {
           })}
         </div>
 
-        {/* Mood toggle */}
+        {/* Current time */}
         <div className="absolute right-8 top-8 pointer-events-auto">
-          <div className="flex items-center gap-3 rounded-xl border border-white/[0.12] bg-black/30 backdrop-blur-md px-4 py-3">
-            <label className="flex cursor-pointer items-center gap-3 select-none">
-              <span className="relative inline-flex h-6 w-11 items-center rounded-full bg-white/[0.14]">
-                <span
-                  className="inline-block h-4 w-4 rounded-full bg-white transition-transform"
-                  style={{
-                    transform: moodEnabled ? "translateX(18px)" : "translateX(2px)",
-                    background: moodEnabled ? "var(--accent-green)" : "rgba(255,255,255,0.85)",
-                  }}
-                />
-                <input
-                  type="checkbox"
-                  className="sr-only"
-                  checked={moodEnabled}
-                  onChange={(e) => setMoodEnabled(e.target.checked)}
-                  aria-label="Predict My Mood"
-                />
-              </span>
-              <span className="text-xs font-medium tracking-widest text-white/90">Predict My Mood</span>
-            </label>
-          </div>
-
-          <div className="mt-2 text-xs text-white/60">
-            <AnimatePresence mode="wait">
-              {moodEnabled ? (
-                <motion.div
-                  key="mood-status"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  {weatherLoading ? (
-                    <span>Fetching Boston Logan weather...</span>
-                  ) : weatherError ? (
-                    <span>Weather unavailable: {weatherError}</span>
-                  ) : (
-                    <span>
-                      {weatherCodeLabel(weather.weatherCode)} ·{" "}
-                      {weather.temperatureC === null ? "?" : `${Math.round(weather.temperatureC)}C`} ·{" "}
-                      {hourInNewYorkFromISO(weather.time) === null
-                        ? "?"
-                        : `${hourInNewYorkFromISO(weather.time)}:00 NY`}
-                    </span>
-                  )}
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
+          <div className="rounded-xl border-2 border-white/30 bg-black/30 backdrop-blur-md px-4 py-3">
+            <div className="text-[11px] font-medium tracking-[0.2em] text-white/60 uppercase">Local Time</div>
+            <div className="mt-1 text-lg font-semibold text-white/95 tabular-nums">{currentTimeText}</div>
           </div>
         </div>
 
-        {/* Content panel */}
+        {/* Cluster size slider — bottom right (vertical) */}
+        <div className="absolute bottom-8 right-8 z-10 pointer-events-auto">
+          <div className="flex flex-col items-center gap-1 rounded-lg border-2 border-white/30 bg-black/40 px-2 py-2 shadow-lg backdrop-blur-md">
+            <span className="flex flex-col items-center text-[9px] font-semibold uppercase tracking-[0.15em] text-white/55">
+              <span>Cluster</span>
+              <span>Size</span>
+            </span>
+            <span className="text-[10px] tabular-nums text-white/80">{clusterSpread.toFixed(2)}×</span>
+            <div className="relative flex h-52 w-8 items-center justify-center">
+              <div className="pointer-events-none absolute inset-y-0 left-1/2 w-2 -translate-x-1/2 rounded-full bg-white/12" />
+              <div
+                className="pointer-events-none absolute bottom-0 left-1/2 w-2 -translate-x-1/2 rounded-full bg-[#5eb8ff]/70"
+                style={{ height: `${clusterSpreadPct * 100}%` }}
+              />
+              <input
+                type="range"
+                min={0.35}
+                max={2.4}
+                step={0.02}
+                value={clusterSpread}
+                onChange={(e) => setClusterSpread(Number(e.target.value))}
+                aria-label="Cluster size"
+                className="absolute left-1/2 top-1/2 z-10 h-8 w-52 -translate-x-1/2 -translate-y-1/2 -rotate-90 cursor-pointer opacity-0"
+              />
+              <div
+                className="pointer-events-none absolute left-1/2 z-[5] h-3.5 w-3.5 -translate-x-1/2 translate-y-1/2 rounded-md border-2 border-white/90 bg-[#121212] shadow-md"
+                style={{ bottom: `${clusterSpreadPct * 100}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Content panel — hidden when clicking outside nodes */}
+        {hasSelectedCluster ? (
         <div className="absolute left-1/2 bottom-10 w-[min(720px,90vw)] -translate-x-1/2 pointer-events-auto">
           <motion.div
-            className="rounded-2xl border border-white/[0.12] bg-black/30 backdrop-blur-md px-6 py-5"
+            className="rounded-2xl border-2 border-white/30 bg-black/30 backdrop-blur-md px-6 py-5"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
@@ -274,16 +371,13 @@ export default function LatentSpaceShell() {
                 <div
                   className="text-xs uppercase tracking-[0.25em] text-white/60"
                   style={{
-                    color:
-                      activeCluster === "education" || activeCluster === "research"
-                        ? "var(--accent-blue)"
-                        : "var(--accent-green)",
+                    color: activeClusterColor,
                   }}
                 >
                   CLUSTER
                 </div>
                 <h1 className="mt-2 text-2xl font-semibold text-white/95">{activeContent.title}</h1>
-                <p className="mt-1 text-sm text-white/65">{activeContent.tagline}</p>
+                {activeContent.tagline ? <p className="mt-1 text-sm text-white/65">{activeContent.tagline}</p> : null}
               </div>
               <div className="hidden sm:block">
                 <div className="text-xs text-white/55">
@@ -292,20 +386,201 @@ export default function LatentSpaceShell() {
               </div>
             </div>
 
+            {hasSelectedCluster ? (
+              <div className="mt-4 flex items-center gap-3">
+                {activeContent.itemNodes?.map((item, index) => {
+                  const isSelected = selectedItemIndex === index;
+                  return (
+                    <motion.button
+                      key={item.label}
+                      type="button"
+                      onClick={() => setSelectedItemIndex(index)}
+                      className="rounded-md border-2 px-3 py-1.5 text-xs font-semibold tracking-wide ring-1 ring-white/10"
+                      style={{
+                        borderColor: isSelected ? activeClusterColor : "rgba(255,255,255,0.45)",
+                        color: isSelected ? activeClusterColor : "rgba(255,255,255,0.85)",
+                        background: isSelected ? "rgba(0,0,0,0.48)" : "rgba(0,0,0,0.3)",
+                      }}
+                      whileHover={{ scale: 1.05 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                    >
+                      {item.label}
+                    </motion.button>
+                  );
+                })}
+              </div>
+            ) : null}
+
             <AnimatePresence mode="wait">
-              <motion.p
-                key={activeCluster}
-                className="mt-4 text-sm leading-relaxed text-white/75"
+              <motion.div
+                key={`${activeCluster}-${selectedItemIndex ?? "none"}`}
+                className="mt-4"
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 6 }}
                 transition={{ duration: 0.2 }}
               >
-                {activeContent.description}
-              </motion.p>
+                {!hasSelectedCluster || selectedItemIndex === null ? (
+                  <p className="text-sm leading-relaxed text-white/75">
+                    Please select a record node above to open details.
+                  </p>
+                ) : null}
+
+                {hasSelectedCluster && selectedItemIndex !== null ? (
+                  <p className="text-sm leading-relaxed text-white/75">
+                    A pop-up window is open with detailed information.
+                  </p>
+                ) : null}
+              </motion.div>
             </AnimatePresence>
           </motion.div>
         </div>
+        ) : null}
+
+        {/* Pop-up window */}
+        <AnimatePresence>
+          {hasSelectedCluster && selectedItemIndex !== null && activeContent.itemNodes?.[selectedItemIndex] ? (
+            <motion.div
+              className="absolute inset-0 pointer-events-auto flex items-center justify-center bg-black/55 px-4"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <motion.div
+                className="w-[min(760px,95vw)] max-h-[78vh] overflow-auto rounded-2xl border-2 border-white/40 bg-[#0d0d0d]/98 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.6)] ring-2 ring-white/15 p-6"
+                initial={{ y: 10, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: 10, opacity: 0 }}
+                transition={{ duration: 0.18 }}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-center gap-6">
+                    <h2 className="text-xl font-semibold" style={{ color: activeClusterColor }}>
+                      {activeContent.itemNodes[selectedItemIndex].label}
+                    </h2>
+                    {showBostonLogo ? (
+                      <Image
+                        src="/boston-university-logo.png"
+                        alt="Boston University logo"
+                        width={280}
+                        height={84}
+                        className="h-14 w-auto rounded-sm border-2 border-white/30"
+                        priority
+                      />
+                    ) : null}
+                    {showBlockfishLogo ? (
+                      <Image
+                        src="/blockfish-logo.png"
+                        alt="Blockfish logo"
+                        width={72}
+                        height={72}
+                        className="h-12 w-auto rounded-sm border-2 border-white/30"
+                        priority
+                      />
+                    ) : null}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedItemIndex(null)}
+                    className="rounded-md border-2 border-white/35 px-3 py-1.5 text-xs font-semibold tracking-wide text-white/90 hover:bg-white/15"
+                  >
+                    Close
+                  </button>
+                </div>
+
+                <p className="mt-4 text-sm leading-relaxed text-white/90">
+                  {activeCluster === "education" && selectedItem?.label === "Boston University" ? (
+                    <>
+                      <strong>Bachelor of Arts in Applied Mathematics with a Minor in Computer Science</strong>
+                      {" (Jan 2023 - May 2026)"}
+                    </>
+                  ) : activeCluster === "experience" &&
+                    selectedItem?.label === "Teaching Assistant" ? (
+                    <>
+                      <strong>Department of Mathematics & Statistics at Boston University</strong>
+                      {" (Sep 2025 - Dec 2025) · Boston, MA"}
+                    </>
+                  ) : activeCluster === "experience" && selectedItem?.label === "Blockfish" ? (
+                    <>
+                      <strong>Data Analyst Intern at Blockfish</strong>
+                      {" (June 2025 - Aug 2025) · San Jose, CA"}
+                    </>
+                  ) : activeCluster === "experience" &&
+                    selectedItem?.label === "Chongqing Wangyi Air Tickets" ? (
+                    <>
+                      <strong>Data Analyst Intern at Chongqing Wangyi Air Tickets Services Co.</strong>
+                      {" (July 2024 - Sep 2024) · Chongqing, China"}
+                    </>
+                  ) : activeCluster === "research" &&
+                    selectedItem?.label === "Noise-Resistant k-NN for Medical Applications" ? (
+                    <>
+                      <strong>Research under supervision of Dr. Matthew Neil Moore</strong>
+                      {" (Sep 2025 - Present)"}
+                    </>
+                  ) : activeCluster === "research" &&
+                    selectedItem?.label === "Flight Delay Prediction with Tree Models" ? (
+                    <>
+                      <strong>Research under supervision of Professor Shlomo Ta&apos;asan</strong>
+                      {" (Aug 2025 - Oct 2025)"}
+                    </>
+                  ) : (
+                    activeContent.itemNodes[selectedItemIndex].summary
+                  )}
+                </p>
+
+                {showBlockfishLogo ? (
+                  <div className="mt-3 flex justify-start">
+                    <Image
+                      src="/blockfish-logo.png"
+                      alt="Blockfish logo"
+                      width={96}
+                      height={96}
+                      className="h-16 w-auto rounded-sm border-2 border-white/35 bg-white/90 p-1"
+                      priority
+                    />
+                  </div>
+                ) : null}
+
+                {activeContent.itemNodes[selectedItemIndex].details ? (
+                  <ul className="mt-4 space-y-2 text-sm leading-relaxed text-white/90 list-disc list-inside">
+                    {activeContent.itemNodes[selectedItemIndex].details?.map((detail) => (
+                      <li key={detail}>{detail}</li>
+                    ))}
+                  </ul>
+                ) : null}
+
+                {activeCluster === "research" &&
+                selectedItem?.label === "Flight Delay Prediction with Tree Models" ? (
+                  <div className="mt-5">
+                    <a
+                      href="https://dl.acm.org/doi/10.1145/3786484.3786539"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-sm font-semibold tracking-wide text-white/95 hover:bg-white/15"
+                    >
+                      Navigate to the Publication
+                    </a>
+                  </div>
+                ) : null}
+
+                {activeCluster === "art" &&
+                selectedItem?.label === "Travel Agent Engine with Recommender System" ? (
+                  <div className="mt-5">
+                    <a
+                      href="/TravelAgent_final.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-sm font-semibold tracking-wide text-white/95 hover:bg-white/15"
+                    >
+                      View in Detail (PDF)
+                    </a>
+                  </div>
+                ) : null}
+              </motion.div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+
       </div>
     </div>
   );
