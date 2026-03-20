@@ -3,9 +3,21 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { FileText, Github, Linkedin, Mail } from "lucide-react";
+import { FileText, Github, Linkedin, Mail, User } from "lucide-react";
 import LatentSpaceScene from "./LatentSpaceScene";
 import type { ClusterId, Palette } from "./types";
+
+/** Brief intro shown in the profile modal. */
+const BRIEF_INTRO = (
+  <>
+    <p className="mb-4">
+      Hi, I&apos;m Zhenglin, a Boston University undergraduate majoring in Applied Mathematics and minoring in Computer Science. I&apos;ve worked on projects involving machine learning, statistical analysis, and database systems using tools like Python, R, and SQL.
+    </p>
+    <p>
+      Outside of work and studies, I enjoy traveling around the world, watching movies, playing games, and listening to music. If you have any questions or just want to chat, don&apos;t hesitate to reach out at zhenglin0619@gmail.com!
+    </p>
+  </>
+);
 
 /** Update these URLs to match your profiles and files. */
 const CONTACT_BAR = {
@@ -80,7 +92,7 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
         ],
       },
       {
-        label: "Data Analyst, Wangyi Air Tickets",
+        label: "Data Analyst, Wangyi",
         summary: "Data Analyst Intern at Chongqing Wangyi Air Tickets Services Co. (July 2024 - Sep 2024) · Chongqing, China",
         details: [
           "Participated in development of an internal website for forecasting flight delay rates and delay risk levels",
@@ -135,6 +147,15 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
           "Designed an interaction layer to assist users in filtering preferred destinations post-recommendation",
         ],
       },
+      {
+        label: "Personal Website",
+        summary: "",
+        details: [
+          "Developed and deployed a personal portfolio website using Next.js, React, TypeScript, and Tailwind CSS, with componentized sections for education, experience, research, and projects",
+          "Designed an interactive latent-space style 3D scene and node navigation to let visitors explore profile content, with smooth motion transitions and responsive interaction behavior",
+          "Engineered reusable detail modals and dynamic content rendering logic so each record can present specific titles, descriptions, logos, and external links without duplicating UI code",
+        ],
+      },
     ],
   },
 };
@@ -175,6 +196,7 @@ export default function LatentSpaceShell() {
   const [activeCluster, setActiveCluster] = useState<ClusterId>("education");
   const [hasSelectedCluster, setHasSelectedCluster] = useState(false);
   const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
+  const [showIntroModal, setShowIntroModal] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
   /** Scales 3D point-cloud spread (cluster spatial size). */
   const [clusterSpread, setClusterSpread] = useState(1.25);
@@ -218,6 +240,8 @@ export default function LatentSpaceShell() {
       (activeCluster === "experience" && selectedItem.label === "Teaching Assistant"));
   const showBlockfishLogo =
     !!selectedItem && activeCluster === "experience" && selectedItem.label.includes("Blockfish");
+  const showWangyiLogo =
+    !!selectedItem && activeCluster === "experience" && selectedItem.label.includes("Wangyi");
 
   const clusterSpreadPct = (clusterSpread - 0.35) / (2.4 - 0.35);
 
@@ -242,6 +266,14 @@ export default function LatentSpaceShell() {
         {/* Top-left: vertical contact pill bar */}
         <div className="absolute left-8 top-8 z-20 flex pointer-events-auto">
           <div className="flex flex-col items-center gap-1 rounded-full border-2 border-white/25 bg-neutral-900 px-2.5 py-3 shadow-[0_8px_30px_rgba(0,0,0,0.4)]">
+            <button
+              type="button"
+              onClick={() => setShowIntroModal(true)}
+              className="flex h-12 w-12 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
+              aria-label="Brief intro about me"
+            >
+              <User className="h-[26px] w-[26px]" strokeWidth={1.75} />
+            </button>
             <a
               href={CONTACT_BAR.github}
               target="_blank"
@@ -465,6 +497,10 @@ export default function LatentSpaceShell() {
                           ? "Flight Delay Prediction with Tree Models"
                           : activeCluster === "research" && selectedItem?.label === "Noise-Resistant k-NN"
                             ? "Noise-Resistant k-NN for Medical Applications"
+                          : activeCluster === "experience" && selectedItem?.label === "Data Analyst, Blockfish"
+                            ? "Data Analyst Intern at Blockfish"
+                          : activeCluster === "experience" && selectedItem?.label === "Data Analyst, Wangyi"
+                            ? "Data Analyst Intern at Wangyi Air Tickets"
                           : activeContent.itemNodes[selectedItemIndex].label}
                     </h2>
                     {showBostonLogo ? (
@@ -495,6 +531,16 @@ export default function LatentSpaceShell() {
                         priority
                       />
                     ) : null}
+                    {showWangyiLogo ? (
+                      <Image
+                        src="/wangyi-logo-new.png"
+                        alt="Wangyi Air Tickets logo"
+                        width={72}
+                        height={72}
+                        className="h-12 w-auto rounded-sm border-2 border-white/30"
+                        priority
+                      />
+                    ) : null}
                   </div>
                   <button
                     type="button"
@@ -518,14 +564,12 @@ export default function LatentSpaceShell() {
                     </>
                   ) : activeCluster === "experience" && selectedItem?.label === "Data Analyst, Blockfish" ? (
                     <>
-                      <strong>Data Analyst Intern at Blockfish</strong>
-                      {" (June 2025 - Aug 2025) · San Jose, CA"}
+                      {"June 2025 - Aug 2025 · San Jose, CA"}
                     </>
                   ) : activeCluster === "experience" &&
-                    selectedItem?.label === "Data Analyst, Wangyi Air Tickets" ? (
+                    selectedItem?.label === "Data Analyst, Wangyi" ? (
                     <>
-                      <strong>Data Analyst Intern at Chongqing Wangyi Air Tickets Services Co.</strong>
-                      {" (July 2024 - Sep 2024) · Chongqing, China"}
+                      {"July 2024 - Sep 2024 · Chongqing, China"}
                     </>
                   ) : activeCluster === "research" &&
                     selectedItem?.label === "Noise-Resistant k-NN" ? (
@@ -543,19 +587,6 @@ export default function LatentSpaceShell() {
                     activeContent.itemNodes[selectedItemIndex].summary
                   )}
                 </p>
-
-                {showBlockfishLogo ? (
-                  <div className="mt-3 flex justify-start">
-                    <Image
-                      src="/blockfish-logo.png"
-                      alt="Blockfish logo"
-                      width={96}
-                      height={96}
-                      className="h-16 w-auto rounded-sm border-2 border-white/35 bg-white/90 p-1"
-                      priority
-                    />
-                  </div>
-                ) : null}
 
                 {activeContent.itemNodes[selectedItemIndex].details ? (
                   <ul className="mt-4 space-y-2 text-sm leading-relaxed text-white/90 list-disc list-inside">
@@ -642,15 +673,66 @@ export default function LatentSpaceShell() {
                 selectedItem?.label === "Travel Agent Engine" ? (
                   <div className="mt-5">
                     <a
-                      href="/TravelAgent_final.pdf"
+                      href="https://github.com/zhenglin0619/ma685_travel_agent"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-sm font-semibold tracking-wide text-white/95 hover:bg-white/15"
                     >
-                      View in Detail (PDF)
+                      View in Detail
                     </a>
                   </div>
                 ) : null}
+
+                {activeCluster === "art" &&
+                selectedItem?.label === "Personal Website" ? (
+                  <div className="mt-5">
+                    <a
+                      href="https://github.com/zhenglin0619/personal_web"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-sm font-semibold tracking-wide text-white/95 hover:bg-white/15"
+                    >
+                      View in Detail
+                    </a>
+                  </div>
+                ) : null}
+              </motion.div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+
+        {/* Brief intro modal */}
+        <AnimatePresence>
+          {showIntroModal ? (
+            <motion.div
+              className="absolute inset-0 pointer-events-auto flex items-center justify-center bg-black/55 px-4 z-30"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowIntroModal(false)}
+            >
+              <motion.div
+                className="w-[min(560px,90vw)] rounded-2xl border-2 border-white/40 bg-[#0d0d0d]/98 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.6)] ring-2 ring-white/15 p-6"
+                initial={{ y: 10, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: 10, opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <h2 className="text-xl font-semibold text-white/95">About Me (~^o^~)</h2>
+                  <button
+                    type="button"
+                    onClick={() => setShowIntroModal(false)}
+                    className="rounded-md border-2 border-white/35 px-3 py-1.5 text-xs font-semibold tracking-wide text-white/90 hover:bg-white/15"
+                  >
+                    Close
+                  </button>
+                </div>
+                <div className="mt-4 text-sm leading-relaxed text-white/90">
+                  {BRIEF_INTRO}
+                  <p className="mt-4 pt-4 border-t border-white/20 text-white/80">Languages: English, Mandarin</p>
+                </div>
               </motion.div>
             </motion.div>
           ) : null}
