@@ -15,10 +15,10 @@ type Props = {
 type PointsRefs = Record<ClusterId, THREE.Points | null>;
 
 const clusterCenters: Record<ClusterId, [number, number, number]> = {
-  education: [-3.2, 1.4, 0.0],
+  education: [0.0, 1.4, 3.2],
   experience: [3.2, 1.4, 0.0],
   research: [0.0, 1.4, -3.2],
-  art: [0.0, 1.4, 3.2],
+  art: [-3.2, 1.4, 0.0],
 };
 
 // Fixed pillar colors (requested: green, blue, red, yellow).
@@ -258,6 +258,7 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
 
   const tmpLookAt = useMemo(() => new THREE.Vector3(0, 0, 0), []);
   const tmpCam = useMemo(() => new THREE.Vector3(0, 0, 0), []);
+  const smoothedLookAt = useMemo(() => new THREE.Vector3(0, 0, 0), []);
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
@@ -297,9 +298,12 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
     tmpCam.set(center.x + offset[0], center.y + offset[1], center.z + offset[2]);
 
     // Lerp towards target camera position for smooth transitions.
-    state.camera.position.lerp(tmpCam, 0.05);
+    // Smaller lerp factor = slower, smoother transitions.
+    state.camera.position.lerp(tmpCam, 0.02);
     tmpLookAt.set(center.x, center.y, center.z);
-    state.camera.lookAt(tmpLookAt);
+    // Smoothly interpolate look direction too, so angle changes feel fluid when switching clusters.
+    smoothedLookAt.lerp(tmpLookAt, 0.02);
+    state.camera.lookAt(smoothedLookAt);
 
     // Emphasize active cluster visually.
     (Object.keys(pointsRefs.current) as ClusterId[]).forEach((id) => {
@@ -308,8 +312,17 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
       const mat = pts.material as THREE.ShaderMaterial;
       const isActive = id === activeCluster;
 
-      mat.uniforms.opacity.value = isActive ? 0.92 : 0.26;
-      mat.uniforms.pointSize.value = isActive ? 0.42 : 0.24;
+      // Fade clusters smoothly instead of snapping.
+      const targetOpacity = isActive ? 0.92 : 0.26;
+      mat.uniforms.opacity.value = THREE.MathUtils.lerp(mat.uniforms.opacity.value, targetOpacity, 0.03);
+
+      // Keep point size in sync with emphasis (also smoothed).
+      const targetPointSize = isActive ? 0.42 : 0.24;
+      mat.uniforms.pointSize.value = THREE.MathUtils.lerp(
+        mat.uniforms.pointSize.value,
+        targetPointSize,
+        0.03,
+      );
       pts.renderOrder = isActive ? 10 : 1;
     });
   });
@@ -361,11 +374,19 @@ export default function LatentSpaceScene({
   palette,
   clusterSpreadMultiplier = 1,
 }: Props) {
+  // Keep R3F props stable; otherwise re-creating inline objects can cause camera resets/jumps.
+  const dprConfig = useMemo(() => [1, 2] as [number, number], []);
+  const glConfig = useMemo(() => ({ antialias: true, alpha: true }), []);
+  const cameraConfig = useMemo(
+    () => ({ position: [0, 2.4, 10] as [number, number, number], fov: 60 }),
+    [],
+  );
+
   return (
     <Canvas
-      dpr={[1, 2]}
-      gl={{ antialias: true, alpha: true }}
-      camera={{ position: [0, 2.4, 10], fov: 60 }}
+      dpr={dprConfig}
+      gl={glConfig}
+      camera={cameraConfig}
       onCreated={({ gl }) => {
         gl.setClearColor(0x000000, 0);
       }}

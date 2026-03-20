@@ -97,17 +97,19 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
     description: "Independent research in robust machine learning and explainable tree-based prediction systems.",
     itemNodes: [
       {
-        label: "Noise-Resistant k-NN for Medical Applications",
+        label: "Noise-Resistant k-NN",
         summary:
           "Research under supervision of Dr. Matthew Neil Moore (Sep 2025 - Present)",
         details: [
-          "Focused on classification and clustering models, and developed robust machine learning methods resilient to noisy data; current focus on k-NN, with planned extension to k-means clustering",
-          "Incorporated stochastic modeling to improve robustness and real-world applicability",
+          "Developed a noise-resistant extension of k-nearest neighbors by introducing reliability-weighted neighbor aggregation, reducing the influence of mislabeled and atypical training observations",
+          "Designed a Reliability-Weighted All-Neighbors (RWAN) framework that replaces hard majority voting with a soft weighting scheme based on both distance and observation reliability",
+          "Analyzed methodological strengths and limitations, including robustness, interpretability, computational tradeoffs, and sensitivity to model assumptions",
+          "Implemented experiments and visualizations in R, and documented methodology, results, and theoretical motivation in a formal research thesis",
           "Delivered a 15-minute presentation at the MAA Northeastern Section academic conference at Sacred Heart University, titled \"A Noise-Resistant k-Nearest Neighbors Classification\"",
         ],
       },
       {
-        label: "Flight Delay Prediction with Tree Models",
+        label: "Flight Delay Prediction",
         summary:
           "Research under supervision of Professor Shlomo Ta'asan (Aug 2025 - Oct 2025)",
         details: [
@@ -125,7 +127,7 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
     description: "Course and personal projects in machine learning, recommendation systems, and interactive applications.",
     itemNodes: [
       {
-        label: "Travel Agent Engine with Recommender System",
+        label: "Travel Agent Engine",
         summary: "",
         details: [
           "Built a parser to expand travel history strings into per (user, destination) rating rows, merged with destination attributes for data preprocessing",
@@ -147,7 +149,7 @@ const clusterColors: Record<ClusterId, string> = {
 const clusterNodes: Array<{ id: ClusterId; nodeClassName: string; label: string }> = [
   {
     id: "education",
-    nodeClassName: "left-[15%] top-[58%] -translate-y-1/2",
+    nodeClassName: "right-[21%] top-24",
     label: "Education",
   },
   {
@@ -162,7 +164,7 @@ const clusterNodes: Array<{ id: ClusterId; nodeClassName: string; label: string 
   },
   {
     id: "art",
-    nodeClassName: "right-[21%] top-24",
+    nodeClassName: "left-[12%] top-[58%] -translate-y-1/2",
     label: "Projects",
   },
 ];
@@ -175,7 +177,7 @@ export default function LatentSpaceShell() {
   const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
   const [now, setNow] = useState<Date | null>(null);
   /** Scales 3D point-cloud spread (cluster spatial size). */
-  const [clusterSpread, setClusterSpread] = useState(1);
+  const [clusterSpread, setClusterSpread] = useState(1.25);
 
   const cssVars = useMemo(() => {
     return {
@@ -214,7 +216,8 @@ export default function LatentSpaceShell() {
     !!selectedItem &&
     ((activeCluster === "education" && selectedItem.label === "Boston University") ||
       (activeCluster === "experience" && selectedItem.label === "Teaching Assistant"));
-  const showBlockfishLogo = !!selectedItem && activeCluster === "experience" && selectedItem.label === "Blockfish";
+  const showBlockfishLogo =
+    !!selectedItem && activeCluster === "experience" && selectedItem.label.includes("Blockfish");
 
   const clusterSpreadPct = (clusterSpread - 0.35) / (2.4 - 0.35);
 
@@ -456,12 +459,26 @@ export default function LatentSpaceShell() {
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-6">
                     <h2 className="text-xl font-semibold" style={{ color: activeClusterColor }}>
-                      {activeContent.itemNodes[selectedItemIndex].label}
+                      {activeCluster === "art" && selectedItem?.label === "Travel Agent Engine"
+                        ? "Travel Agent Engine with Recommender System"
+                        : activeCluster === "research" && selectedItem?.label === "Flight Delay Prediction"
+                          ? "Flight Delay Prediction with Tree Models"
+                          : activeCluster === "research" && selectedItem?.label === "Noise-Resistant k-NN"
+                            ? "Noise-Resistant k-NN for Medical Applications"
+                          : activeContent.itemNodes[selectedItemIndex].label}
                     </h2>
                     {showBostonLogo ? (
                       <Image
-                        src="/boston-university-logo.png"
-                        alt="Boston University logo"
+                        src={
+                          activeCluster === "experience" && selectedItem?.label === "Teaching Assistant"
+                            ? "/bu-math-stats.png"
+                            : "/boston-university-logo.png"
+                        }
+                        alt={
+                          activeCluster === "experience" && selectedItem?.label === "Teaching Assistant"
+                            ? "BU Arts & Sciences Mathematics & Statistics logo"
+                            : "Boston University logo"
+                        }
                         width={280}
                         height={84}
                         className="h-14 w-auto rounded-sm border-2 border-white/30"
@@ -497,28 +514,27 @@ export default function LatentSpaceShell() {
                   ) : activeCluster === "experience" &&
                     selectedItem?.label === "Teaching Assistant" ? (
                     <>
-                      <strong>Department of Mathematics & Statistics at Boston University</strong>
-                      {" (Sep 2025 - Dec 2025) · Boston, MA"}
+                      {"Sep 2025 - Dec 2025 · Boston, MA"}
                     </>
-                  ) : activeCluster === "experience" && selectedItem?.label === "Blockfish" ? (
+                  ) : activeCluster === "experience" && selectedItem?.label === "Data Analyst, Blockfish" ? (
                     <>
                       <strong>Data Analyst Intern at Blockfish</strong>
                       {" (June 2025 - Aug 2025) · San Jose, CA"}
                     </>
                   ) : activeCluster === "experience" &&
-                    selectedItem?.label === "Chongqing Wangyi Air Tickets" ? (
+                    selectedItem?.label === "Data Analyst, Wangyi Air Tickets" ? (
                     <>
                       <strong>Data Analyst Intern at Chongqing Wangyi Air Tickets Services Co.</strong>
                       {" (July 2024 - Sep 2024) · Chongqing, China"}
                     </>
                   ) : activeCluster === "research" &&
-                    selectedItem?.label === "Noise-Resistant k-NN for Medical Applications" ? (
+                    selectedItem?.label === "Noise-Resistant k-NN" ? (
                     <>
                       <strong>Research under supervision of Dr. Matthew Neil Moore</strong>
                       {" (Sep 2025 - Present)"}
                     </>
                   ) : activeCluster === "research" &&
-                    selectedItem?.label === "Flight Delay Prediction with Tree Models" ? (
+                    selectedItem?.label === "Flight Delay Prediction" ? (
                     <>
                       <strong>Research under supervision of Professor Shlomo Ta&apos;asan</strong>
                       {" (Aug 2025 - Oct 2025)"}
@@ -544,13 +560,72 @@ export default function LatentSpaceShell() {
                 {activeContent.itemNodes[selectedItemIndex].details ? (
                   <ul className="mt-4 space-y-2 text-sm leading-relaxed text-white/90 list-disc list-inside">
                     {activeContent.itemNodes[selectedItemIndex].details?.map((detail) => (
-                      <li key={detail}>{detail}</li>
+                      <li key={detail}>
+                        {detail.includes("MAA Northeastern Section") &&
+                        detail.includes("A Noise-Resistant k-Nearest Neighbors Classification") ? (
+                          <>
+                            {detail.split("MAA Northeastern Section")[0]}
+                            <a
+                              href="https://www.northeastern.maa.org/"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline decoration-white/75 underline-offset-2 hover:text-white"
+                            >
+                              MAA Northeastern Section
+                            </a>
+                            {detail
+                              .split("MAA Northeastern Section")[1]
+                              .split("A Noise-Resistant k-Nearest Neighbors Classification")[0]}
+                            <a
+                              href="/maa_ppt.pdf"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline decoration-white/75 underline-offset-2 hover:text-white"
+                            >
+                              A Noise-Resistant k-Nearest Neighbors Classification
+                            </a>
+                            {
+                              detail
+                                .split("MAA Northeastern Section")[1]
+                                .split("A Noise-Resistant k-Nearest Neighbors Classification")[1]
+                            }
+                          </>
+                        ) : detail.includes("MAA Northeastern Section") ? (
+                          <>
+                            {detail.split("MAA Northeastern Section")[0]}
+                            <a
+                              href="https://www.northeastern.maa.org/"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline decoration-white/75 underline-offset-2 hover:text-white"
+                            >
+                              MAA Northeastern Section
+                            </a>
+                            {detail.split("MAA Northeastern Section")[1]}
+                          </>
+                        ) : detail.includes("A Noise-Resistant k-Nearest Neighbors Classification") ? (
+                          <>
+                            {detail.split("A Noise-Resistant k-Nearest Neighbors Classification")[0]}
+                            <a
+                              href="/maa_ppt.pdf"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline decoration-white/75 underline-offset-2 hover:text-white"
+                            >
+                              A Noise-Resistant k-Nearest Neighbors Classification
+                            </a>
+                            {detail.split("A Noise-Resistant k-Nearest Neighbors Classification")[1]}
+                          </>
+                        ) : (
+                          detail
+                        )}
+                      </li>
                     ))}
                   </ul>
                 ) : null}
 
                 {activeCluster === "research" &&
-                selectedItem?.label === "Flight Delay Prediction with Tree Models" ? (
+                selectedItem?.label === "Flight Delay Prediction" ? (
                   <div className="mt-5">
                     <a
                       href="https://dl.acm.org/doi/10.1145/3786484.3786539"
@@ -564,7 +639,7 @@ export default function LatentSpaceShell() {
                 ) : null}
 
                 {activeCluster === "art" &&
-                selectedItem?.label === "Travel Agent Engine with Recommender System" ? (
+                selectedItem?.label === "Travel Agent Engine" ? (
                   <div className="mt-5">
                     <a
                       href="/TravelAgent_final.pdf"
