@@ -200,7 +200,7 @@ export default function LatentSpaceShell() {
   const [now, setNow] = useState<Date | null>(null);
   const [greetingAlt, setGreetingAlt] = useState(false);
   /** Scales 3D point-cloud spread (cluster spatial size). */
-  const [clusterSpread, setClusterSpread] = useState(1.25);
+  const [clusterSpread, setClusterSpread] = useState(1.30);
 
   const cssVars = useMemo(() => {
     return {
@@ -229,7 +229,7 @@ export default function LatentSpaceShell() {
   useEffect(() => {
     const id = window.setInterval(() => {
       setGreetingAlt((prev) => !prev);
-    }, 1000);
+    }, 3000);
 
     return () => window.clearInterval(id);
   }, []);
@@ -533,13 +533,13 @@ export default function LatentSpaceShell() {
         <AnimatePresence>
           {hasSelectedCluster && selectedItemIndex !== null && activeContent.itemNodes?.[selectedItemIndex] ? (
             <motion.div
-              className="absolute inset-0 pointer-events-auto flex items-center justify-center bg-black/55 px-4"
+              className="absolute inset-0 pointer-events-auto flex items-center justify-center bg-black/55 px-4 z-40"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
             >
               <motion.div
-                className="w-[min(760px,95vw)] max-h-[85vh] md:max-h-[78vh] overflow-auto rounded-2xl border-2 border-white/40 bg-[#0d0d0d]/98 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.6)] ring-2 ring-white/15 p-4 md:p-6"
+                className="w-[min(760px,95vw)] max-h-[85vh] md:max-h-[78vh] overflow-auto rounded-2xl border-2 border-white/40 bg-[#0d0d0d]/98 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.6)] ring-2 ring-white/15 p-4 md:p-6 flex flex-col"
                 initial={{ y: 10, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 10, opacity: 0 }}
@@ -547,7 +547,7 @@ export default function LatentSpaceShell() {
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-3">
-                    <h2 className="text-lg md:text-xl font-semibold" style={{ color: activeClusterColor }}>
+                    <h2 className="text-[19px] md:text-[22px] font-semibold" style={{ color: activeClusterColor }}>
                       {activeCluster === "art" && selectedItem?.label === "Travel Agent Engine"
                         ? "Travel Agent Engine with Recommender System"
                         : activeCluster === "research" && selectedItem?.label === "Flight Delay Prediction"
@@ -602,17 +602,18 @@ export default function LatentSpaceShell() {
                   <button
                     type="button"
                     onClick={() => setSelectedItemIndex(null)}
-                    className="rounded-md border-2 border-white/35 px-3 py-1.5 text-xs font-semibold tracking-wide text-white/90 hover:bg-white/15"
+                    className="hidden sm:block w-fit rounded-md border-2 border-white/35 px-4 py-2 text-sm font-semibold tracking-wide text-white/90 hover:bg-white/15 shrink-0"
                   >
                     Close
                   </button>
                 </div>
 
-                <p className="mt-4 text-sm leading-relaxed text-white/90">
+                <p className="mt-4 text-[15px] leading-relaxed text-white/90">
                   {activeCluster === "education" && selectedItem?.label === "Boston University" ? (
                     <>
                       <strong>Bachelor of Arts in Applied Mathematics with a Minor in Computer Science</strong>
-                      {" (Jan 2023 - May 2026)"}
+                      <br />
+                      {"Jan 2023 - May 2026"}
                     </>
                   ) : activeCluster === "experience" &&
                     selectedItem?.label === "Teaching Assistant" ? (
@@ -646,7 +647,7 @@ export default function LatentSpaceShell() {
                 </p>
 
                 {activeContent.itemNodes[selectedItemIndex].details ? (
-                  <ul className="mt-4 space-y-2 text-sm leading-relaxed text-white/90 list-disc list-inside">
+                  <ul className="mt-4 space-y-2 text-[15px] leading-relaxed text-white/90 list-disc list-inside">
                     {activeContent.itemNodes[selectedItemIndex].details?.map((detail) => (
                       <li key={detail}>
                         {detail.includes("MAA Northeastern Section") &&
@@ -719,7 +720,7 @@ export default function LatentSpaceShell() {
                       href="https://dl.acm.org/doi/10.1145/3786484.3786539"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-sm font-semibold tracking-wide text-white/95 hover:bg-white/15"
+                      className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-[15px] font-semibold tracking-wide text-white/95 hover:bg-white/15"
                     >
                       Navigate to the Publication
                     </a>
@@ -733,7 +734,7 @@ export default function LatentSpaceShell() {
                       href="https://github.com/zhenglin0619/ma685_travel_agent"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-sm font-semibold tracking-wide text-white/95 hover:bg-white/15"
+                      className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-[15px] font-semibold tracking-wide text-white/95 hover:bg-white/15"
                     >
                       View in Detail
                     </a>
@@ -747,12 +748,22 @@ export default function LatentSpaceShell() {
                       href="https://zhenglin.netlify.app/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-sm font-semibold tracking-wide text-white/95 hover:bg-white/15"
+                      className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-[15px] font-semibold tracking-wide text-white/95 hover:bg-white/15"
                     >
                       View in Detail
                     </a>
                   </div>
                 ) : null}
+
+                <div className="mt-6 sm:hidden flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedItemIndex(null)}
+                    className="w-fit rounded border border-white/35 px-3 py-2 text-xs font-semibold tracking-wide text-white/90 hover:bg-white/15"
+                  >
+                    Close
+                  </button>
+                </div>
               </motion.div>
             </motion.div>
           ) : null}
@@ -762,14 +773,14 @@ export default function LatentSpaceShell() {
         <AnimatePresence>
           {showIntroModal ? (
             <motion.div
-              className="absolute inset-0 pointer-events-auto flex items-center justify-center bg-black/55 px-4 z-30"
+              className="absolute inset-0 pointer-events-auto flex items-center justify-center bg-black/55 px-4 z-40"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowIntroModal(false)}
             >
               <motion.div
-                className="w-[min(560px,94vw)] rounded-2xl border-2 border-white/40 bg-[#0d0d0d]/98 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.6)] ring-2 ring-white/15 p-4 md:p-6 max-h-[90vh] overflow-auto"
+                className="w-[min(560px,94vw)] rounded-2xl border-2 border-white/40 bg-[#0d0d0d]/98 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.6)] ring-2 ring-white/15 p-4 md:p-6 max-h-[90vh] overflow-auto flex flex-col"
                 initial={{ y: 10, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 10, opacity: 0 }}
@@ -777,18 +788,27 @@ export default function LatentSpaceShell() {
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-start justify-between gap-4">
-                  <h2 className="text-xl font-semibold text-white/95">About Me (~^o^~)</h2>
+                  <h2 className="text-[27px] font-semibold text-white/95">About Me (~^o^~)</h2>
                   <button
                     type="button"
                     onClick={() => setShowIntroModal(false)}
-                    className="rounded-md border-2 border-white/35 px-3 py-1.5 text-xs font-semibold tracking-wide text-white/90 hover:bg-white/15"
+                    className="hidden md:block w-fit rounded-md border-2 border-white/35 px-4 py-2 text-sm font-semibold tracking-wide text-white/90 hover:bg-white/15 shrink-0"
                   >
                     Close
                   </button>
                 </div>
-                <div className="mt-4 text-sm leading-relaxed text-white/90">
+                <div className="mt-4 text-[17px] leading-relaxed text-white/90">
                   {BRIEF_INTRO}
                   <p className="mt-4 pt-4 border-t border-white/20 text-white/80">Languages: English, Mandarin</p>
+                </div>
+                <div className="mt-6 md:hidden flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setShowIntroModal(false)}
+                    className="w-fit rounded border border-white/35 px-3 py-2 text-xs font-semibold tracking-wide text-white/90 hover:bg-white/15"
+                  >
+                    Close
+                  </button>
                 </div>
               </motion.div>
             </motion.div>

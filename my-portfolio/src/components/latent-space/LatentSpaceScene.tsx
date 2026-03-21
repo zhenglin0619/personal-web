@@ -30,7 +30,7 @@ const clusterColors: Record<ClusterId, string> = {
   art: "#ffd84d", // yellow
 };
 const clusterColorsDefault: Record<ClusterId, string> = {
-  education: "#3b82f6", // default: brighter blue
+  education: "#5eb8ff", // default: bright blue when not shining
   experience: "#00ff41",
   research: "#ff3b30",
   art: "#ffd84d",
