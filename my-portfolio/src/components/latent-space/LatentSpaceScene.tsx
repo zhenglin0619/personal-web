@@ -6,7 +6,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 
 type Props = {
-  activeCluster: ClusterId;
+  activeCluster: ClusterId | null;
   palette: Palette;
   /** Multiplier for point-cloud spread (cluster “size” in space). Default 1. */
   clusterSpreadMultiplier?: number;
@@ -24,10 +24,16 @@ const clusterCenters: Record<ClusterId, [number, number, number]> = {
 // Fixed pillar colors (requested: green, blue, red, yellow).
 // Mood toggle still re-tints the background cloud, but pillar hues stay distinct.
 const clusterColors: Record<ClusterId, string> = {
-  education: "#5eb8ff", // clear, vivid blue
+  education: "#60a5fa", // active: lighter blue
   experience: "#00ff41", // green
   research: "#ff3b30", // red
   art: "#ffd84d", // yellow
+};
+const clusterColorsDefault: Record<ClusterId, string> = {
+  education: "#3b82f6", // default: brighter blue
+  experience: "#00ff41",
+  research: "#ff3b30",
+  art: "#ffd84d",
 };
 
 const cameraOffsets: Record<ClusterId, [number, number, number]> = {
@@ -37,6 +43,9 @@ const cameraOffsets: Record<ClusterId, [number, number, number]> = {
   research: [-2.4, -2.2, -5.4],
   art: [0.0, 0.5, 7.2],
 };
+
+// Overview: camera looks at center of clusters (used when orbiting).
+const overviewLookAt: [number, number, number] = [0, 1.4, 0];
 
 function makeClusterGeometry(
   seed: number,
@@ -92,30 +101,39 @@ function makeClusterGeometry(
   return geometry;
 }
 
-function makeClusterPointsMaterial(color: string) {
+function makeClusterPointsMaterial(color: string, center: [number, number, number]) {
   return new THREE.ShaderMaterial({
     uniforms: {
       color: { value: new THREE.Color(color) },
       opacity: { value: 0.4 },
       pointSize: { value: 0.18 },
       scale: { value: 280 },
+      clusterCenter: { value: new THREE.Vector3(...center) },
+      clusterScale: { value: 1.0 },
+      shine: { value: 0.0 },
     },
     vertexShader: `
       uniform float pointSize;
       uniform float scale;
+      uniform vec3 clusterCenter;
+      uniform float clusterScale;
+      uniform float shine;
       attribute float pointAlpha;
       varying float vAlpha;
       void main() {
         vAlpha = pointAlpha;
-        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        vec3 scaledPos = clusterCenter + (position - clusterCenter) * clusterScale;
+        vec4 mvPosition = modelViewMatrix * vec4(scaledPos, 1.0);
         float dist = max(0.001, -mvPosition.z);
-        gl_PointSize = pointSize * scale / dist;
+        float sizeMult = 1.0 + shine * 0.65;
+        gl_PointSize = pointSize * scale * sizeMult / dist;
         gl_Position = projectionMatrix * mvPosition;
       }
     `,
     fragmentShader: `
       uniform vec3 color;
       uniform float opacity;
+      uniform float shine;
       varying float vAlpha;
       void main() {
         if (vAlpha < 0.02) discard;
@@ -123,7 +141,11 @@ function makeClusterPointsMaterial(color: string) {
         float r = length(cxy);
         if (r > 1.0) discard;
         float soft = 1.0 - smoothstep(0.55, 1.0, r);
-        gl_FragColor = vec4(color, opacity * vAlpha * soft);
+        vec3 baseColor = color;
+        vec3 glowColor = min(vec3(1.0), color * 2.1 + vec3(0.45));
+        vec3 finalColor = mix(baseColor, glowColor, shine * soft);
+        float finalOpacity = opacity * vAlpha * soft * (1.0 + shine * 2.2);
+        gl_FragColor = vec4(finalColor, finalOpacity);
       }
     `,
     transparent: true,
@@ -248,10 +270,10 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
     return {
       bgMat: bgMatLocal,
       mats: {
-        education: makeClusterPointsMaterial(clusterColors.education),
-        experience: makeClusterPointsMaterial(clusterColors.experience),
-        research: makeClusterPointsMaterial(clusterColors.research),
-        art: makeClusterPointsMaterial(clusterColors.art),
+        education: makeClusterPointsMaterial(clusterColorsDefault.education, clusterCenters.education),
+        experience: makeClusterPointsMaterial(clusterColors.experience, clusterCenters.experience),
+        research: makeClusterPointsMaterial(clusterColors.research, clusterCenters.research),
+        art: makeClusterPointsMaterial(clusterColors.art, clusterCenters.art),
       } satisfies Record<ClusterId, THREE.ShaderMaterial>,
     };
   }, [palette]);
@@ -292,25 +314,90 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
       groupRef.current.rotation.y = state.pointer.x * 0.24;
     }
 
-    // Camera "cluster pull".
-    const center = centers[activeCluster];
-    const offset = cameraOffsets[activeCluster];
-    tmpCam.set(center.x + offset[0], center.y + offset[1], center.z + offset[2]);
+    // Camera: slow orbital drift in overview, cluster-specific when selected.
+    if (activeCluster === null) {
+      // Spherical orbit: horizontal (right-left) and vertical (up-down) for full 360° coverage.
+      const radius = 9;
+      const theta = t * 0.16 + 1.2 * Math.sin(t * 0.05);
+      const phi = 0.6 + 0.9 * Math.sin(t * 0.04) + 0.5 * Math.sin(t * 0.07 + 1.2);
+      tmpCam.set(
+        radius * Math.sin(phi) * Math.cos(theta),
+        radius * Math.cos(phi) + 1.4,
+        radius * Math.sin(phi) * Math.sin(theta),
+      );
+      tmpLookAt.set(...overviewLookAt);
+    } else {
+      const center = centers[activeCluster];
+      const offset = cameraOffsets[activeCluster];
+      tmpCam.set(center.x + offset[0], center.y + offset[1], center.z + offset[2]);
+      tmpLookAt.set(center.x, center.y, center.z);
+    }
 
     // Lerp towards target camera position for smooth transitions.
     // Smaller lerp factor = slower, smoother transitions.
     state.camera.position.lerp(tmpCam, 0.02);
-    tmpLookAt.set(center.x, center.y, center.z);
     // Smoothly interpolate look direction too, so angle changes feel fluid when switching clusters.
     smoothedLookAt.lerp(tmpLookAt, 0.02);
     state.camera.lookAt(smoothedLookAt);
 
-    // Emphasize active cluster visually.
+    // Emphasize active cluster visually, and animate cluster "breathing" in overview mode.
+    const breathingPhases: Record<ClusterId, number> = {
+      education: 0,
+      experience: Math.PI * 0.5,
+      research: Math.PI,
+      art: Math.PI * 1.5,
+    };
+    // Shine phases: education and art π apart so they never shine together (opposite halves of cycle)
+    const shinePhases: Record<ClusterId, number> = {
+      education: 0,
+      experience: Math.PI * 0.5,
+      research: Math.PI * 1.5,
+      art: Math.PI,
+    };
     (Object.keys(pointsRefs.current) as ClusterId[]).forEach((id) => {
       const pts = pointsRefs.current[id];
       if (!pts) return;
       const mat = pts.material as THREE.ShaderMaterial;
-      const isActive = id === activeCluster;
+      const isActive = activeCluster !== null && id === activeCluster;
+
+      // In overview mode: random "breathing" cluster size and random shining per cluster.
+      if (activeCluster === null) {
+        if (mat.uniforms.clusterScale) {
+          const breathSpeed = 0.45;
+          const breath = 0.88 + 0.27 * Math.sin(t * breathSpeed + breathingPhases[id]);
+          mat.uniforms.clusterScale.value = THREE.MathUtils.lerp(
+            mat.uniforms.clusterScale.value,
+            breath,
+            0.02,
+          );
+        }
+        if (mat.uniforms.shine) {
+          const shineSpeed = 0.6;
+          const shinePhase = shinePhases[id];
+          const rawShine = Math.sin(t * shineSpeed + shinePhase);
+          const targetShine = Math.min(1.0, Math.max(0, rawShine));
+          mat.uniforms.shine.value = THREE.MathUtils.lerp(
+            mat.uniforms.shine.value,
+            targetShine,
+            0.08,
+          );
+        }
+      } else if (activeCluster !== null) {
+        if (mat.uniforms.clusterScale) {
+          mat.uniforms.clusterScale.value = THREE.MathUtils.lerp(
+            mat.uniforms.clusterScale.value,
+            1.0,
+            0.03,
+          );
+        }
+        if (mat.uniforms.shine) {
+          mat.uniforms.shine.value = THREE.MathUtils.lerp(
+            mat.uniforms.shine.value,
+            0.0,
+            0.05,
+          );
+        }
+      }
 
       // Fade clusters smoothly instead of snapping.
       const targetOpacity = isActive ? 0.92 : 0.26;
@@ -324,6 +411,12 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
         0.03,
       );
       pts.renderOrder = isActive ? 10 : 1;
+
+      // Education: darker when default, lighter when selected.
+      if (id === "education" && mat.uniforms.color) {
+        const targetColor = isActive ? clusterColors.education : clusterColorsDefault.education;
+        mat.uniforms.color.value.lerp(new THREE.Color(targetColor), 0.05);
+      }
     });
   });
 
@@ -377,8 +470,9 @@ export default function LatentSpaceScene({
   // Keep R3F props stable; otherwise re-creating inline objects can cause camera resets/jumps.
   const dprConfig = useMemo(() => [1, 2] as [number, number], []);
   const glConfig = useMemo(() => ({ antialias: true, alpha: true }), []);
+  // Initial position: spherical orbit (phi≈0.6, theta=0).
   const cameraConfig = useMemo(
-    () => ({ position: [0, 2.4, 10] as [number, number, number], fov: 60 }),
+    () => ({ position: [5, 8.8, 0] as [number, number, number], fov: 60 }),
     [],
   );
 

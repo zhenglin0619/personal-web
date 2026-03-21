@@ -11,7 +11,7 @@ import type { ClusterId, Palette } from "./types";
 const BRIEF_INTRO = (
   <>
     <p className="mb-4">
-      Hi, I&apos;m Zhenglin, a Boston University undergraduate majoring in Applied Mathematics and minoring in Computer Science. I&apos;ve worked on projects involving machine learning, statistical analysis, and database systems using tools like Python, R, and SQL.
+      Hi, I&apos;m Zhenglin Wang, a senior at Boston University, majoring in Applied Mathematics and minoring in Computer Science. I&apos;ve worked on projects involving machine learning, statistical analysis, and database systems using tools like Python, R, and SQL.
     </p>
     <p>
       Outside of work and studies, I enjoy traveling around the world, watching movies, playing games, and listening to music. If you have any questions or just want to chat, don&apos;t hesitate to reach out at zhenglin0619@gmail.com!
@@ -161,7 +161,7 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
 };
 
 const clusterColors: Record<ClusterId, string> = {
-  education: "#5eb8ff", // clear, vivid blue
+  education: "#60a5fa", // lighter blue
   experience: "#00ff41", // green
   research: "#ff3b30", // red
   art: "#ffd84d", // yellow
@@ -170,22 +170,22 @@ const clusterColors: Record<ClusterId, string> = {
 const clusterNodes: Array<{ id: ClusterId; nodeClassName: string; label: string }> = [
   {
     id: "education",
-    nodeClassName: "right-[21%] top-24",
+    nodeClassName: "right-[21%] top-40",
     label: "Education",
   },
   {
     id: "experience",
-    nodeClassName: "right-[15%] top-[58%] -translate-y-1/2",
+    nodeClassName: "right-[15%] top-[62%] -translate-y-1/2",
     label: "Experiences",
   },
   {
     id: "research",
-    nodeClassName: "left-[21%] top-24",
+    nodeClassName: "left-[21%] top-40",
     label: "Researches",
   },
   {
     id: "art",
-    nodeClassName: "left-[12%] top-[58%] -translate-y-1/2",
+    nodeClassName: "left-[14%] top-[62%] -translate-y-1/2",
     label: "Projects",
   },
 ];
@@ -193,11 +193,12 @@ const clusterNodes: Array<{ id: ClusterId; nodeClassName: string; label: string 
 type CSSVarStyle = CSSProperties & Record<`--${string}`, string>;
 
 export default function LatentSpaceShell() {
-  const [activeCluster, setActiveCluster] = useState<ClusterId>("education");
+  const [activeCluster, setActiveCluster] = useState<ClusterId | null>(null);
   const [hasSelectedCluster, setHasSelectedCluster] = useState(false);
   const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
   const [showIntroModal, setShowIntroModal] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
+  const [greetingAlt, setGreetingAlt] = useState(false);
   /** Scales 3D point-cloud spread (cluster spatial size). */
   const [clusterSpread, setClusterSpread] = useState(1.25);
 
@@ -211,8 +212,9 @@ export default function LatentSpaceShell() {
     } satisfies CSSVarStyle;
   }, []);
 
-  const activeContent = clusterContent[activeCluster];
-  const activeClusterColor = clusterColors[activeCluster];
+  const effectiveCluster = activeCluster ?? "education";
+  const activeContent = clusterContent[effectiveCluster];
+  const activeClusterColor = clusterColors[effectiveCluster];
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -222,6 +224,14 @@ export default function LatentSpaceShell() {
     return () => {
       window.clearInterval(id);
     };
+  }, []);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setGreetingAlt((prev) => !prev);
+    }, 1000);
+
+    return () => window.clearInterval(id);
   }, []);
 
   const currentTimeText = now
@@ -244,12 +254,15 @@ export default function LatentSpaceShell() {
     !!selectedItem && activeCluster === "experience" && selectedItem.label.includes("Wangyi");
 
   const clusterSpreadPct = (clusterSpread - 0.35) / (2.4 - 0.35);
+  // Thumb position 5%–95% so it stays inside track (avoids overflow on mobile)
+  const thumbLeftPct = 5 + clusterSpreadPct * 90;
 
   return (
     <div className="relative w-screen h-screen overflow-hidden" style={cssVars}>
       <div
         className="absolute inset-0"
         onClick={() => {
+          setActiveCluster(null);
           setHasSelectedCluster(false);
           setSelectedItemIndex(null);
         }}
@@ -263,63 +276,74 @@ export default function LatentSpaceShell() {
 
       {/* UI overlay */}
       <div className="absolute inset-0 pointer-events-none">
-        {/* Top-left: vertical contact pill bar */}
-        <div className="absolute left-8 top-8 z-20 flex pointer-events-auto">
-          <div className="flex flex-col items-center gap-1 rounded-full border-2 border-white/25 bg-neutral-900 px-2.5 py-3 shadow-[0_8px_30px_rgba(0,0,0,0.4)]">
+        {/* Contact bar: vertical pill */}
+        <div className="absolute left-4 top-4 md:left-8 md:top-8 z-20 flex pointer-events-auto">
+          <div className="flex flex-col items-center gap-0.5 md:gap-1 rounded-full border-2 border-white/25 bg-neutral-900 px-1.5 py-2 md:px-2.5 md:py-3 shadow-[0_8px_30px_rgba(0,0,0,0.4)]">
             <button
               type="button"
               onClick={() => setShowIntroModal(true)}
-              className="flex h-12 w-12 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
+              className="flex h-9 w-9 md:h-12 md:w-12 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
               aria-label="Brief intro about me"
             >
-              <User className="h-[26px] w-[26px]" strokeWidth={1.75} />
+              <User className="h-4 w-4 md:h-6 md:w-6" strokeWidth={1.75} />
             </button>
             <a
               href={CONTACT_BAR.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-12 w-12 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
+              className="flex h-9 w-9 md:h-12 md:w-12 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
               aria-label="GitHub"
             >
-              <Github className="h-[26px] w-[26px]" strokeWidth={1.75} />
+              <Github className="h-4 w-4 md:h-6 md:w-6" strokeWidth={1.75} />
             </a>
             <a
               href={CONTACT_BAR.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-12 w-12 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
+              className="flex h-9 w-9 md:h-12 md:w-12 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
               aria-label="LinkedIn"
             >
-              <Linkedin className="h-[26px] w-[26px]" strokeWidth={1.75} />
+              <Linkedin className="h-4 w-4 md:h-6 md:w-6" strokeWidth={1.75} />
             </a>
             <a
               href={CONTACT_BAR.email}
-              className="flex h-12 w-12 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
+              className="flex h-9 w-9 md:h-12 md:w-12 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
               aria-label="Email"
             >
-              <Mail className="h-[26px] w-[26px]" strokeWidth={1.75} />
+              <Mail className="h-4 w-4 md:h-6 md:w-6" strokeWidth={1.75} />
             </a>
             <a
               href={CONTACT_BAR.resume}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-12 w-12 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
+              className="flex h-9 w-9 md:h-12 md:w-12 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
               aria-label="Resume"
             >
-              <FileText className="h-[26px] w-[26px]" strokeWidth={1.75} />
+              <FileText className="h-4 w-4 md:h-6 md:w-6" strokeWidth={1.75} />
             </a>
           </div>
         </div>
 
         {/* Top center greeting */}
-        <div className="absolute top-10 left-1/2 -translate-x-1/2 pointer-events-none">
-          <span className="text-3xl font-semibold tracking-wide text-white/95">Hi, I am Zhenglin!</span>
+        <div className="absolute top-14 left-4 right-4 md:top-10 md:left-1/2 md:right-auto md:-translate-x-1/2 pointer-events-none text-center min-h-[2.5rem] md:min-h-[3rem] flex items-center justify-center">
+          <AnimatePresence mode="wait">
+            <motion.span
+              key={greetingAlt ? "click" : "hi"}
+              className="block text-xl md:text-3xl font-semibold tracking-wide text-white/95"
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 4 }}
+              transition={{ duration: 0.3 }}
+            >
+              {greetingAlt ? "Click Nodes to Explore!" : "Hi, I'm Zhenglin!"}
+            </motion.span>
+          </AnimatePresence>
         </div>
 
-        {/* Nodes */}
+        {/* Nodes: floating around scene (same layout on all screen sizes) */}
         <div className="absolute inset-0 pointer-events-none">
-          {clusterNodes.map((node) => {
-            const isActive = node.id === activeCluster;
+          {clusterNodes.map((node, idx) => {
+            const isActive = activeCluster !== null && node.id === activeCluster;
             const accent = clusterColors[node.id];
             const color = isActive ? accent : "rgba(255,255,255,0.95)";
             const borderColor = isActive ? accent : "rgba(255,255,255,0.55)";
@@ -334,17 +358,21 @@ export default function LatentSpaceShell() {
                   setHasSelectedCluster(true);
                   setSelectedItemIndex(null);
                 }}
-                className={`pointer-events-auto absolute ${node.nodeClassName} rounded-full border-2 px-4 py-2 backdrop-blur-md text-sm font-semibold tracking-wide`}
+                className={`pointer-events-auto absolute ${node.nodeClassName} rounded-full border-2 px-3 py-1.5 md:px-4 md:py-2 backdrop-blur-md text-xs md:text-sm font-semibold tracking-wide`}
                 style={{
                   color,
                   borderColor,
                   background: isActive ? "rgba(0,0,0,0.55)" : "rgba(0,0,0,0.42)",
                   boxShadow: outlineGlow,
-                  transform: isActive ? "scale(1.06)" : "scale(1)",
                   opacity: 1,
                 }}
+                animate={{ y: [0, -10, 0], scale: isActive ? 1.06 : 1 }}
+                transition={{
+                  y: { duration: 2.5, repeat: Infinity, repeatType: "reverse", delay: idx * 0.3 },
+                  scale: { type: "spring", stiffness: 400, damping: 17 },
+                }}
                 whileHover={{ scale: 1.08 }}
-                transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                whileTap={{ scale: 0.98 }}
               >
                 {node.label}
               </motion.button>
@@ -352,16 +380,45 @@ export default function LatentSpaceShell() {
           })}
         </div>
 
-        {/* Current time */}
-        <div className="absolute right-8 top-8 pointer-events-auto">
-          <div className="rounded-xl border-2 border-white/30 bg-black/30 backdrop-blur-md px-4 py-3">
-            <div className="text-[11px] font-medium tracking-[0.2em] text-white/60 uppercase">Local Time</div>
-            <div className="mt-1 text-lg font-semibold text-white/95 tabular-nums">{currentTimeText}</div>
+        {/* Current time: top-right on desktop, below greeting on mobile */}
+        <div className="absolute right-4 top-4 md:right-8 md:top-8 pointer-events-auto">
+          <div className="rounded-lg md:rounded-xl border-2 border-white/30 bg-black/30 backdrop-blur-md px-2 py-1.5 md:px-4 md:py-3">
+            <div className="text-[9px] md:text-[11px] font-medium tracking-[0.15em] md:tracking-[0.2em] text-white/60 uppercase">Time</div>
+            <div className="text-sm md:text-lg font-semibold text-white/95 tabular-nums">{currentTimeText}</div>
           </div>
         </div>
 
-        {/* Cluster size slider — bottom right (vertical) */}
-        <div className="absolute bottom-8 right-8 z-10 pointer-events-auto">
+        {/* Cluster size slider — mobile: horizontal bottom center; desktop: vertical bottom right */}
+        <div className="md:hidden absolute left-1/2 -translate-x-1/2 bottom-6 z-10 pointer-events-auto">
+          <div className="flex flex-row items-center gap-2 rounded-md border border-white/25 bg-black/40 px-2.5 py-1.5 shadow-lg backdrop-blur-md">
+            <span className="text-[8px] font-semibold uppercase tracking-[0.1em] text-white/55 whitespace-nowrap">
+              Size
+            </span>
+            <div className="relative flex h-6 w-28 items-center">
+              <div className="pointer-events-none absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-white/12" />
+              <div
+                className="pointer-events-none absolute left-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#60a5fa]/70"
+                style={{ width: `${clusterSpreadPct * 100}%` }}
+              />
+              <input
+                type="range"
+                min={0.35}
+                max={2.4}
+                step={0.02}
+                value={clusterSpread}
+                onChange={(e) => setClusterSpread(Number(e.target.value))}
+                aria-label="Cluster size"
+                className="absolute inset-0 z-10 w-full h-full cursor-pointer opacity-0"
+              />
+              <div
+                className="pointer-events-none absolute top-1/2 z-[5] h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-sm border border-white/90 bg-[#121212] shadow-md"
+                style={{ left: `${thumbLeftPct}%` }}
+              />
+            </div>
+            <span className="text-[9px] tabular-nums text-white/80 min-w-[2rem]">{clusterSpread.toFixed(2)}×</span>
+          </div>
+        </div>
+        <div className="hidden md:block absolute bottom-8 right-8 z-10 pointer-events-auto">
           <div className="flex flex-col items-center gap-1 rounded-lg border-2 border-white/30 bg-black/40 px-2 py-2 shadow-lg backdrop-blur-md">
             <span className="flex flex-col items-center text-[9px] font-semibold uppercase tracking-[0.15em] text-white/55">
               <span>Cluster</span>
@@ -371,7 +428,7 @@ export default function LatentSpaceShell() {
             <div className="relative flex h-52 w-8 items-center justify-center">
               <div className="pointer-events-none absolute inset-y-0 left-1/2 w-2 -translate-x-1/2 rounded-full bg-white/12" />
               <div
-                className="pointer-events-none absolute bottom-0 left-1/2 w-2 -translate-x-1/2 rounded-full bg-[#5eb8ff]/70"
+                className="pointer-events-none absolute bottom-0 left-1/2 w-2 -translate-x-1/2 rounded-full bg-[#60a5fa]/70"
                 style={{ height: `${clusterSpreadPct * 100}%` }}
               />
               <input
@@ -385,7 +442,7 @@ export default function LatentSpaceShell() {
                 className="absolute left-1/2 top-1/2 z-10 h-8 w-52 -translate-x-1/2 -translate-y-1/2 -rotate-90 cursor-pointer opacity-0"
               />
               <div
-                className="pointer-events-none absolute left-1/2 z-[5] h-3.5 w-3.5 -translate-x-1/2 translate-y-1/2 rounded-md border-2 border-white/90 bg-[#121212] shadow-md"
+                className="pointer-events-none absolute left-1/2 z-[5] h-2.5 w-2.5 -translate-x-1/2 translate-y-1/2 rounded-md border-2 border-white/90 bg-[#121212] shadow-md"
                 style={{ bottom: `${clusterSpreadPct * 100}%` }}
               />
             </div>
@@ -394,9 +451,9 @@ export default function LatentSpaceShell() {
 
         {/* Content panel — hidden when clicking outside nodes */}
         {hasSelectedCluster ? (
-        <div className="absolute left-1/2 bottom-10 w-[min(720px,90vw)] -translate-x-1/2 pointer-events-auto">
+        <div className="absolute inset-x-0 md:inset-x-auto md:left-1/2 md:right-auto bottom-20 md:bottom-10 md:w-[min(720px,90vw)] md:-translate-x-1/2 pointer-events-auto">
           <motion.div
-            className="rounded-2xl border-2 border-white/30 bg-black/30 backdrop-blur-md px-6 py-5"
+            className="rounded-2xl border-2 border-white/30 bg-black/30 backdrop-blur-md px-4 py-4 md:px-6 md:py-5 origin-bottom md:scale-100 scale-[0.82]"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
@@ -411,7 +468,7 @@ export default function LatentSpaceShell() {
                 >
                   CLUSTER
                 </div>
-                <h1 className="mt-2 text-2xl font-semibold text-white/95">{activeContent.title}</h1>
+                <h1 className="mt-2 text-xl md:text-2xl font-semibold text-white/95">{activeContent.title}</h1>
                 {activeContent.tagline ? <p className="mt-1 text-sm text-white/65">{activeContent.tagline}</p> : null}
               </div>
               <div className="hidden sm:block">
@@ -422,7 +479,7 @@ export default function LatentSpaceShell() {
             </div>
 
             {hasSelectedCluster ? (
-              <div className="mt-4 flex items-center gap-3">
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 {activeContent.itemNodes?.map((item, index) => {
                   const isSelected = selectedItemIndex === index;
                   return (
@@ -482,15 +539,15 @@ export default function LatentSpaceShell() {
               exit={{ opacity: 0 }}
             >
               <motion.div
-                className="w-[min(760px,95vw)] max-h-[78vh] overflow-auto rounded-2xl border-2 border-white/40 bg-[#0d0d0d]/98 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.6)] ring-2 ring-white/15 p-6"
+                className="w-[min(760px,95vw)] max-h-[85vh] md:max-h-[78vh] overflow-auto rounded-2xl border-2 border-white/40 bg-[#0d0d0d]/98 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.6)] ring-2 ring-white/15 p-4 md:p-6"
                 initial={{ y: 10, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 10, opacity: 0 }}
                 transition={{ duration: 0.18 }}
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-6">
-                    <h2 className="text-xl font-semibold" style={{ color: activeClusterColor }}>
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h2 className="text-lg md:text-xl font-semibold" style={{ color: activeClusterColor }}>
                       {activeCluster === "art" && selectedItem?.label === "Travel Agent Engine"
                         ? "Travel Agent Engine with Recommender System"
                         : activeCluster === "research" && selectedItem?.label === "Flight Delay Prediction"
@@ -687,7 +744,7 @@ export default function LatentSpaceShell() {
                 selectedItem?.label === "Personal Website" ? (
                   <div className="mt-5">
                     <a
-                      href="https://github.com/zhenglin0619/personal_web"
+                      href="https://zhenglin.netlify.app/"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-sm font-semibold tracking-wide text-white/95 hover:bg-white/15"
@@ -712,7 +769,7 @@ export default function LatentSpaceShell() {
               onClick={() => setShowIntroModal(false)}
             >
               <motion.div
-                className="w-[min(560px,90vw)] rounded-2xl border-2 border-white/40 bg-[#0d0d0d]/98 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.6)] ring-2 ring-white/15 p-6"
+                className="w-[min(560px,94vw)] rounded-2xl border-2 border-white/40 bg-[#0d0d0d]/98 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.6)] ring-2 ring-white/15 p-4 md:p-6 max-h-[90vh] overflow-auto"
                 initial={{ y: 10, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 10, opacity: 0 }}
