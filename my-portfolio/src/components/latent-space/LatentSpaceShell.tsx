@@ -24,7 +24,7 @@ const CONTACT_BAR = {
   github: "https://github.com/zhenglin0619",
   linkedin: "https://www.linkedin.com/in/zhenglin-wang",
   email: "mailto:zlwang@bu.edu",
-  resume: "/wang_zhenglin_resume.pdf",
+  resume: "/wang_zhenglin_cv.pdf",
 };
 
 const DEFAULT_PALETTE: Palette = {
@@ -161,7 +161,7 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
 };
 
 const clusterColors: Record<ClusterId, string> = {
-  education: "#60a5fa", // lighter blue
+  education: "#7dc8ff", // brighter blue
   experience: "#00ff41", // green
   research: "#ff3b30", // red
   art: "#ffd84d", // yellow
@@ -200,7 +200,7 @@ export default function LatentSpaceShell() {
   const [now, setNow] = useState<Date | null>(null);
   const [greetingAlt, setGreetingAlt] = useState(false);
   /** Scales 3D point-cloud spread (cluster spatial size). */
-  const [clusterSpread, setClusterSpread] = useState(1.30);
+  const [clusterSpread, setClusterSpread] = useState(1.25);
 
   const cssVars = useMemo(() => {
     return {
@@ -397,7 +397,7 @@ export default function LatentSpaceShell() {
             <div className="relative flex h-6 w-28 items-center">
               <div className="pointer-events-none absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-white/12" />
               <div
-                className="pointer-events-none absolute left-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#60a5fa]/70"
+                className="pointer-events-none absolute left-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#7dc8ff]/70"
                 style={{ width: `${clusterSpreadPct * 100}%` }}
               />
               <input
@@ -428,7 +428,7 @@ export default function LatentSpaceShell() {
             <div className="relative flex h-52 w-8 items-center justify-center">
               <div className="pointer-events-none absolute inset-y-0 left-1/2 w-2 -translate-x-1/2 rounded-full bg-white/12" />
               <div
-                className="pointer-events-none absolute bottom-0 left-1/2 w-2 -translate-x-1/2 rounded-full bg-[#60a5fa]/70"
+                className="pointer-events-none absolute bottom-0 left-1/2 w-2 -translate-x-1/2 rounded-full bg-[#7dc8ff]/70"
                 style={{ height: `${clusterSpreadPct * 100}%` }}
               />
               <input

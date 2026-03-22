@@ -15,22 +15,22 @@ type Props = {
 type PointsRefs = Record<ClusterId, THREE.Points | null>;
 
 const clusterCenters: Record<ClusterId, [number, number, number]> = {
-  education: [0.0, 1.4, 3.2],
-  experience: [3.2, 1.4, 0.0],
-  research: [0.0, 1.4, -3.2],
-  art: [-3.2, 1.4, 0.0],
+  education: [0.0, 1.9, 3.2],
+  experience: [3.2, 1.9, 0.0],
+  research: [0.0, 1.9, -3.2],
+  art: [-3.2, 1.9, 0.0],
 };
 
 // Fixed pillar colors (requested: green, blue, red, yellow).
 // Mood toggle still re-tints the background cloud, but pillar hues stay distinct.
 const clusterColors: Record<ClusterId, string> = {
-  education: "#60a5fa", // active: lighter blue
+  education: "#7dc8ff", // active: lighter blue
   experience: "#00ff41", // green
   research: "#ff3b30", // red
   art: "#ffd84d", // yellow
 };
 const clusterColorsDefault: Record<ClusterId, string> = {
-  education: "#5eb8ff", // default: bright blue when not shining
+  education: "#6ec0ff", // default: bright blue when not shining
   experience: "#00ff41",
   research: "#ff3b30",
   art: "#ffd84d",
@@ -45,7 +45,7 @@ const cameraOffsets: Record<ClusterId, [number, number, number]> = {
 };
 
 // Overview: camera looks at center of clusters (used when orbiting).
-const overviewLookAt: [number, number, number] = [0, 1.4, 0];
+const overviewLookAt: [number, number, number] = [0, 1.9, 0];
 
 function makeClusterGeometry(
   seed: number,
@@ -101,10 +101,16 @@ function makeClusterGeometry(
   return geometry;
 }
 
-function makeClusterPointsMaterial(color: string, center: [number, number, number]) {
+function makeClusterPointsMaterial(
+  color: string,
+  center: [number, number, number],
+  glowColorOverride?: string,
+) {
+  const glowColor = glowColorOverride ?? color;
   return new THREE.ShaderMaterial({
     uniforms: {
       color: { value: new THREE.Color(color) },
+      glowColor: { value: new THREE.Color(glowColor) },
       opacity: { value: 0.4 },
       pointSize: { value: 0.18 },
       scale: { value: 280 },
@@ -132,6 +138,7 @@ function makeClusterPointsMaterial(color: string, center: [number, number, numbe
     `,
     fragmentShader: `
       uniform vec3 color;
+      uniform vec3 glowColor;
       uniform float opacity;
       uniform float shine;
       varying float vAlpha;
@@ -141,9 +148,9 @@ function makeClusterPointsMaterial(color: string, center: [number, number, numbe
         float r = length(cxy);
         if (r > 1.0) discard;
         float soft = 1.0 - smoothstep(0.55, 1.0, r);
-        vec3 baseColor = color;
-        vec3 glowColor = min(vec3(1.0), color * 2.1 + vec3(0.45));
-        vec3 finalColor = mix(baseColor, glowColor, shine * soft);
+        vec3 baseColor = min(vec3(1.0), color + vec3(0.08));
+        vec3 shineColor = glowColor;
+        vec3 finalColor = mix(baseColor, shineColor, shine * soft);
         float finalOpacity = opacity * vAlpha * soft * (1.0 + shine * 2.2);
         gl_FragColor = vec4(finalColor, finalOpacity);
       }
@@ -270,7 +277,11 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
     return {
       bgMat: bgMatLocal,
       mats: {
-        education: makeClusterPointsMaterial(clusterColorsDefault.education, clusterCenters.education),
+        education: makeClusterPointsMaterial(
+          clusterColorsDefault.education,
+          clusterCenters.education,
+          clusterColors.education,
+        ),
         experience: makeClusterPointsMaterial(clusterColors.experience, clusterCenters.experience),
         research: makeClusterPointsMaterial(clusterColors.research, clusterCenters.research),
         art: makeClusterPointsMaterial(clusterColors.art, clusterCenters.art),
@@ -319,10 +330,13 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
       // Spherical orbit: horizontal (right-left) and vertical (up-down) for full 360° coverage.
       const radius = 9;
       const theta = t * 0.16 + 1.2 * Math.sin(t * 0.05);
-      const phi = 0.6 + 0.9 * Math.sin(t * 0.04) + 0.5 * Math.sin(t * 0.07 + 1.2);
+      // Orbit angle: balanced between top-down and side view.
+      const phiBase = 0.55 + 0.35 * Math.sin(t * 0.04) + 0.2 * Math.sin(t * 0.07 + 1.2);
+      const rampDown = 0.25 * Math.exp(-t * 0.45);
+      const phi = phiBase - rampDown;
       tmpCam.set(
         radius * Math.sin(phi) * Math.cos(theta),
-        radius * Math.cos(phi) + 1.4,
+        radius * Math.cos(phi) + 1.9,
         radius * Math.sin(phi) * Math.sin(theta),
       );
       tmpLookAt.set(...overviewLookAt);
@@ -364,7 +378,7 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
       if (activeCluster === null) {
         if (mat.uniforms.clusterScale) {
           const breathSpeed = 0.45;
-          const breath = 0.88 + 0.27 * Math.sin(t * breathSpeed + breathingPhases[id]);
+          const breath = 0.88 + 0.32 * Math.sin(t * breathSpeed + breathingPhases[id]);
           mat.uniforms.clusterScale.value = THREE.MathUtils.lerp(
             mat.uniforms.clusterScale.value,
             breath,
@@ -400,7 +414,7 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
       }
 
       // Fade clusters smoothly instead of snapping.
-      const targetOpacity = isActive ? 0.92 : 0.26;
+      const targetOpacity = isActive ? 0.92 : 0.48;
       mat.uniforms.opacity.value = THREE.MathUtils.lerp(mat.uniforms.opacity.value, targetOpacity, 0.03);
 
       // Keep point size in sync with emphasis (also smoothed).
@@ -470,9 +484,9 @@ export default function LatentSpaceScene({
   // Keep R3F props stable; otherwise re-creating inline objects can cause camera resets/jumps.
   const dprConfig = useMemo(() => [1, 2] as [number, number], []);
   const glConfig = useMemo(() => ({ antialias: true, alpha: true }), []);
-  // Initial position: spherical orbit (phi≈0.6, theta=0).
+  // Initial position: from top, then moves to orbit over first few seconds.
   const cameraConfig = useMemo(
-    () => ({ position: [5, 8.8, 0] as [number, number, number], fov: 60 }),
+    () => ({ position: [3, 12, 3] as [number, number, number], fov: 60 }),
     [],
   );
 
