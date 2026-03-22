@@ -133,6 +133,43 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
       },
     ],
   },
+  interests: {
+    title: "Interests",
+    tagline: "",
+    description: "Hobbies and activities outside of work and studies.",
+    itemNodes: [
+      {
+        label: "Movies",
+        summary: "Pending",
+        details: [
+        ],
+      },
+      {
+        label: "Music",
+        summary: "Pending",
+        details: [
+        ],
+      },
+      {
+        label: "Travel",
+        summary: "Pending",
+        details: [
+        ],
+      },
+      {
+        label: "Painting",
+        summary: "Pending",
+        details: [
+        ],
+      },
+      {
+        label: "Piano",
+        summary: "Pending",
+        details: [
+        ],
+      },
+    ],
+  },
   art: {
     title: "Projects",
     tagline: "",
@@ -165,28 +202,34 @@ const clusterColors: Record<ClusterId, string> = {
   experience: "#00ff41", // green
   research: "#ff3b30", // red
   art: "#ffd84d", // yellow
+  interests: "#a855f7", // purple
 };
 
 const clusterNodes: Array<{ id: ClusterId; nodeClassName: string; label: string }> = [
   {
     id: "education",
-    nodeClassName: "right-[21%] top-40",
+    nodeClassName: "right-[20%] top-40",
     label: "Education",
   },
   {
     id: "experience",
-    nodeClassName: "right-[15%] top-[62%] -translate-y-1/2",
+    nodeClassName: "right-[16%] top-[56%] -translate-y-1/2",
     label: "Experiences",
   },
   {
     id: "research",
-    nodeClassName: "left-[21%] top-40",
+    nodeClassName: "left-[20%] top-35",
     label: "Researches",
   },
   {
     id: "art",
-    nodeClassName: "left-[14%] top-[62%] -translate-y-1/2",
+    nodeClassName: "left-[15%] top-[45%] -translate-y-1/2",
     label: "Projects",
+  },
+  {
+    id: "interests",
+    nodeClassName: "left-[17%] top-[61%] -translate-y-1/2",
+    label: "Interests",
   },
 ];
 

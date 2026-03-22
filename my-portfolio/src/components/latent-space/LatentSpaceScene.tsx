@@ -14,11 +14,14 @@ type Props = {
 
 type PointsRefs = Record<ClusterId, THREE.Points | null>;
 
+// Pentagon layout: 5 clusters evenly spaced in XZ plane, radius 3.4, center Y=1.9
+const R = 3.4;
 const clusterCenters: Record<ClusterId, [number, number, number]> = {
-  education: [0.0, 1.9, 3.2],
-  experience: [3.2, 1.9, 0.0],
-  research: [0.0, 1.9, -3.2],
-  art: [-3.2, 1.9, 0.0],
+  education: [0.0, 1.9, R], // front (0°)
+  experience: [R * 0.95, 1.9, R * 0.31], // right-front (72°)
+  research: [R * 0.59, 1.9, -R * 0.81], // right-back (144°)
+  art: [-R * 0.59, 1.9, -R * 0.81], // left-back (216°)
+  interests: [-R * 0.95, 1.9, R * 0.31], // left-front (288°)
 };
 
 // Fixed pillar colors (requested: green, blue, red, yellow).
@@ -28,20 +31,22 @@ const clusterColors: Record<ClusterId, string> = {
   experience: "#00ff41", // green
   research: "#ff3b30", // red
   art: "#ffd84d", // yellow
+  interests: "#a855f7", // purple
 };
 const clusterColorsDefault: Record<ClusterId, string> = {
   education: "#6ec0ff", // default: bright blue when not shining
   experience: "#00ff41",
   research: "#ff3b30",
   art: "#ffd84d",
+  interests: "#a855f7",
 };
 
 const cameraOffsets: Record<ClusterId, [number, number, number]> = {
   education: [0.0, 0.6, 7.2],
   experience: [0.0, 0.4, 7.2],
-  // Research: camera from elevated front-right for a clear view of the red cluster.
-  research: [-2.4, -2.2, -5.4],
-  art: [0.0, 0.5, 7.2],
+  research: [-1.5, -0.2, -5.4],
+  art: [-2.2, -0.4, -6.2], // front-right angle for clear yellow cluster view
+  interests: [-1, 0.4, 6.2], // front-right angle for clear purple cluster view
 };
 
 // Overview: camera looks at center of clusters (used when orbiting).
@@ -214,12 +219,14 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
     experience: null,
     research: null,
     art: null,
+    interests: null,
   });
 
   const eduCenter = useMemo(() => new THREE.Vector3(...clusterCenters.education), []);
   const expCenter = useMemo(() => new THREE.Vector3(...clusterCenters.experience), []);
   const resCenter = useMemo(() => new THREE.Vector3(...clusterCenters.research), []);
   const artCenter = useMemo(() => new THREE.Vector3(...clusterCenters.art), []);
+  const intCenter = useMemo(() => new THREE.Vector3(...clusterCenters.interests), []);
 
   const centers = useMemo(() => {
     return {
@@ -227,8 +234,9 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
       experience: expCenter,
       research: resCenter,
       art: artCenter,
+      interests: intCenter,
     } satisfies Record<ClusterId, THREE.Vector3>;
-  }, [eduCenter, expCenter, resCenter, artCenter]);
+  }, [eduCenter, expCenter, resCenter, artCenter, intCenter]);
 
   const m = Math.min(2.4, Math.max(0.35, clusterSpreadMultiplier));
 
@@ -243,6 +251,7 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
       experience: makeClusterGeometry(2, clusterCenters.experience, 900, spread, true),
       research: makeClusterGeometry(3, clusterCenters.research, 900, spread, true),
       art: makeClusterGeometry(4, clusterCenters.art, 900, spread, true),
+      interests: makeClusterGeometry(5, clusterCenters.interests, 900, spread, true),
     } satisfies Record<ClusterId, THREE.BufferGeometry>;
   }, [m]);
 
@@ -260,6 +269,7 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
       experience: clonePositions(clusterGeometries.experience),
       research: clonePositions(clusterGeometries.research),
       art: clonePositions(clusterGeometries.art),
+      interests: clonePositions(clusterGeometries.interests),
     }),
     [bgGeometry, clusterGeometries],
   );
@@ -285,6 +295,7 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
         experience: makeClusterPointsMaterial(clusterColors.experience, clusterCenters.experience),
         research: makeClusterPointsMaterial(clusterColors.research, clusterCenters.research),
         art: makeClusterPointsMaterial(clusterColors.art, clusterCenters.art),
+        interests: makeClusterPointsMaterial(clusterColors.interests, clusterCenters.interests),
       } satisfies Record<ClusterId, THREE.ShaderMaterial>,
     };
   }, [palette]);
@@ -308,12 +319,14 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
         experience: 1.35,
         research: 1.65,
         art: 1.42,
+        interests: 1.48,
       };
       const amps: Record<ClusterId, number> = {
         education: 0.095,
         experience: 0.09,
         research: 0.105,
         art: 0.092,
+        interests: 0.088,
       };
       applyPointWobble(pts.geometry, wobbleBases[id], t, speeds[id], amps[id]);
       applyPointFlicker(pts.geometry, t);
@@ -360,13 +373,14 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
       experience: Math.PI * 0.5,
       research: Math.PI,
       art: Math.PI * 1.5,
+      interests: Math.PI * 0.25,
     };
-    // Shine phases: education and art π apart so they never shine together (opposite halves of cycle)
     const shinePhases: Record<ClusterId, number> = {
       education: 0,
       experience: Math.PI * 0.5,
       research: Math.PI * 1.5,
       art: Math.PI,
+      interests: Math.PI * 0.25,
     };
     (Object.keys(pointsRefs.current) as ClusterId[]).forEach((id) => {
       const pts = pointsRefs.current[id];
@@ -470,6 +484,13 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
         material={mats.art}
         ref={(el) => {
           pointsRefs.current.art = el as unknown as THREE.Points;
+        }}
+      />
+      <points
+        geometry={clusterGeometries.interests}
+        material={mats.interests}
+        ref={(el) => {
+          pointsRefs.current.interests = el as unknown as THREE.Points;
         }}
       />
     </group>
