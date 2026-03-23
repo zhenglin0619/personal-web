@@ -3,17 +3,10 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, FileText, Github, Linkedin, Mail, User } from "lucide-react";
+import { FileText, Github, Linkedin, Mail, User } from "lucide-react";
 import LatentSpaceScene from "./LatentSpaceScene";
 import type { ClusterId, Palette } from "./types";
 
-/** Painting images for the Interests → Painting carousel. */
-const PAINTING_IMAGES = [
-  { src: "/paintings/painting_vege.png", alt: "Vegetables and produce", title: "Four-Season Vegetables" },
-  { src: "/paintings/painting_plant.png", alt: "Tropical plants", title: "Tropical Plants" },
-  { src: "/paintings/painting_building1.png", alt: "Gongtan Tian Family Watchtower", title: "Gongtan Ancient Town" },
-  { src: "/paintings/painting_building2.png", alt: "Traditional Chinese village", title: "Gongtan Tian‘s Attic" },
-];
 
 /** Brief intro shown in the profile modal. */
 const BRIEF_INTRO = (
@@ -141,43 +134,6 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
       },
     ],
   },
-  interests: {
-    title: "Interests",
-    tagline: "",
-    description: "Hobbies and activities outside of work and studies.",
-    itemNodes: [
-      {
-        label: "Movies",
-        summary: "Pending",
-        details: [
-        ],
-      },
-      {
-        label: "Music",
-        summary: "Pending",
-        details: [
-        ],
-      },
-      {
-        label: "Travel",
-        summary: "Pending",
-        details: [
-        ],
-      },
-      {
-        label: "Painting",
-        summary: "Pending",
-        details: [
-        ],
-      },
-      {
-        label: "Piano",
-        summary: "Pending",
-        details: [
-        ],
-      },
-    ],
-  },
   art: {
     title: "Projects",
     tagline: "",
@@ -210,7 +166,6 @@ const clusterColors: Record<ClusterId, string> = {
   experience: "#00ff41", // green
   research: "#ff3b30", // red
   art: "#ffd84d", // yellow
-  interests: "#a855f7", // purple
 };
 
 const clusterNodes: Array<{ id: ClusterId; nodeClassName: string; label: string }> = [
@@ -226,18 +181,13 @@ const clusterNodes: Array<{ id: ClusterId; nodeClassName: string; label: string 
   },
   {
     id: "research",
-    nodeClassName: "left-[20%] top-35",
+    nodeClassName: "left-[20%] top-38",
     label: "Researches",
   },
   {
     id: "art",
-    nodeClassName: "left-[15%] top-[45%] -translate-y-1/2",
+    nodeClassName: "left-[17%] top-[55%] -translate-y-1/2",
     label: "Projects",
-  },
-  {
-    id: "interests",
-    nodeClassName: "left-[17%] top-[61%] -translate-y-1/2",
-    label: "Interests",
   },
 ];
 
@@ -250,7 +200,6 @@ export default function LatentSpaceShell() {
   const [showIntroModal, setShowIntroModal] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
   const [greetingAlt, setGreetingAlt] = useState(false);
-  const [paintingIndex, setPaintingIndex] = useState(0);
   /** Scales 3D point-cloud spread (cluster spatial size). */
   const [clusterSpread, setClusterSpread] = useState(1.25);
 
@@ -582,7 +531,7 @@ export default function LatentSpaceShell() {
         ) : null}
 
         {/* Pop-up window */}
-        <AnimatePresence onExitComplete={() => setPaintingIndex(0)}>
+        <AnimatePresence>
           {hasSelectedCluster && selectedItemIndex !== null && activeContent.itemNodes?.[selectedItemIndex] ? (
             <motion.div
               className="absolute inset-0 pointer-events-auto flex items-center justify-center bg-black/55 px-4 z-40"
@@ -591,119 +540,13 @@ export default function LatentSpaceShell() {
               exit={{ opacity: 0 }}
             >
               <motion.div
-                className={`overflow-auto rounded-2xl border-2 border-white/40 bg-[#0d0d0d]/98 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.6)] ring-2 ring-white/15 p-4 md:p-6 flex flex-col ${
-                  activeCluster === "interests" && selectedItem?.label === "Painting"
-                    ? "w-[min(1200px,98vw)] max-h-[94vh] md:max-h-[92vh]"
-                    : activeCluster === "interests" && selectedItem?.label === "Piano"
-                      ? "w-[min(920px,98vw)] max-h-[94vh] md:max-h-[90vh]"
-                      : "w-[min(760px,95vw)] max-h-[85vh] md:max-h-[78vh]"
-                }`}
+                className="overflow-auto rounded-2xl border-2 border-white/40 bg-[#0d0d0d]/98 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.6)] ring-2 ring-white/15 p-4 md:p-6 flex flex-col w-[min(760px,95vw)] max-h-[85vh] md:max-h-[78vh]"
                 initial={{ y: 10, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 10, opacity: 0 }}
                 transition={{ duration: 0.18 }}
               >
-                {activeCluster === "interests" && selectedItem?.label === "Piano" ? (
-                  /* Piano video pop-up */
-                  <>
-                    <div className="flex items-center justify-between gap-3 mb-4">
-                      <h2 className="text-[19px] md:text-[22px] font-semibold" style={{ color: activeClusterColor }}>
-                        Piano
-                      </h2>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedItemIndex(null)}
-                        className="rounded-md border-2 border-white/35 px-4 py-2 text-sm font-semibold tracking-wide text-white/90 hover:bg-white/15 shrink-0"
-                      >
-                        Close
-                      </button>
-                    </div>
-                    <div className="relative flex justify-center items-center min-h-[70vh]">
-                      <video
-                        src="/piano.mp4"
-                        controls
-                        className="max-w-full max-h-[60vh] w-auto rounded-lg"
-                        playsInline
-                      >
-                        Your browser does not support the video tag.
-                      </video>
-                    </div>
-                    <div className="mt-0 text-center">
-                      <div className="text-xl font-medium text-white/95">&quot;Greatest Works of Art&quot; by Jay Chou</div>
-                    </div>
-                    <div className="mt-6 sm:hidden flex justify-center">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedItemIndex(null)}
-                        className="w-fit rounded border border-white/35 px-3 py-2 text-xs font-semibold tracking-wide text-white/90 hover:bg-white/15"
-                      >
-                        Close
-                      </button>
-                    </div>
-                  </>
-                ) : activeCluster === "interests" && selectedItem?.label === "Painting" ? (
-                  /* Painting carousel pop-up */
-                  <>
-                    <div className="flex items-center justify-between gap-3 mb-4">
-                      <h2 className="text-[19px] md:text-[22px] font-semibold" style={{ color: activeClusterColor }}>
-                        Painting
-                      </h2>
-                      <button
-                        type="button"
-                        onClick={() => { setPaintingIndex(0); setSelectedItemIndex(null); }}
-                        className="rounded-md border-2 border-white/35 px-4 py-2 text-sm font-semibold tracking-wide text-white/90 hover:bg-white/15 shrink-0"
-                      >
-                        Close
-                      </button>
-                    </div>
-                    <div className="relative flex items-center justify-center gap-2 min-h-[70vh]">
-                      <button
-                        type="button"
-                        onClick={() => setPaintingIndex((i) => (i === 0 ? PAINTING_IMAGES.length - 1 : i - 1))}
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/40 bg-black/50 text-white/95 hover:bg-white/20 transition-colors"
-                        aria-label="Previous painting"
-                      >
-                        <ChevronLeft className="h-6 w-6" />
-                      </button>
-                      <div className={`relative flex-1 flex justify-center items-center overflow-hidden ${paintingIndex >= 2 ? "max-h-[70vh]" : "max-h-[85vh]"}`}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={PAINTING_IMAGES[paintingIndex].src}
-                          alt={PAINTING_IMAGES[paintingIndex].alt}
-                          className={`max-w-full w-auto object-contain ${paintingIndex >= 2 ? "max-h-[68vh]" : "max-h-[85vh]"}`}
-                          loading="eager"
-                          draggable={false}
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setPaintingIndex((i) => (i === PAINTING_IMAGES.length - 1 ? 0 : i + 1))}
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/40 bg-black/50 text-white/95 hover:bg-white/20 transition-colors"
-                        aria-label="Next painting"
-                      >
-                        <ChevronRight className="h-6 w-6" />
-                      </button>
-                    </div>
-                    <div className="mt-1.5 text-center space-y-1">
-                      <div className="text-xl font-medium text-white/95">
-                        {PAINTING_IMAGES[paintingIndex].title}
-                      </div>
-                      <div className="text-sm text-white/70">
-                        {paintingIndex + 1} / {PAINTING_IMAGES.length}
-                      </div>
-                    </div>
-                    <div className="mt-6 sm:hidden flex justify-center">
-                      <button
-                        type="button"
-                        onClick={() => { setPaintingIndex(0); setSelectedItemIndex(null); }}
-                        className="w-fit rounded border border-white/35 px-3 py-2 text-xs font-semibold tracking-wide text-white/90 hover:bg-white/15"
-                      >
-                        Close
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <>
+                <>
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-3">
                     <h2 className="text-[19px] md:text-[22px] font-semibold" style={{ color: activeClusterColor }}>
@@ -923,8 +766,7 @@ export default function LatentSpaceShell() {
                     Close
                   </button>
                 </div>
-                  </>
-                )}
+                </>
               </motion.div>
             </motion.div>
           ) : null}

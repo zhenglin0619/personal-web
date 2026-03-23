@@ -1,4 +1,4 @@
-export type ClusterId = "education" | "experience" | "research" | "art" | "interests";
+export type ClusterId = "education" | "experience" | "research" | "art";
 
 export type Palette = {
   // Used as the accent color for "primary clusters" (education + research).
