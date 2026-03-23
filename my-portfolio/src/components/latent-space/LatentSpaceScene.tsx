@@ -14,8 +14,8 @@ type Props = {
 
 type PointsRefs = Record<ClusterId, THREE.Points | null>;
 
-// Pentagon layout: 5 clusters evenly spaced in XZ plane, radius 3.4, center Y=1.9
-const R = 3.4;
+// Pentagon layout: 5 clusters evenly spaced in XZ plane, radius 4.2, center Y=1.9
+const R = 4.0;
 const clusterCenters: Record<ClusterId, [number, number, number]> = {
   education: [0.0, 1.9, R], // front (0°)
   experience: [R * 0.95, 1.9, R * 0.31], // right-front (72°)
@@ -344,9 +344,7 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
       const radius = 9;
       const theta = t * 0.16 + 1.2 * Math.sin(t * 0.05);
       // Orbit angle: balanced between top-down and side view.
-      const phiBase = 0.55 + 0.35 * Math.sin(t * 0.04) + 0.2 * Math.sin(t * 0.07 + 1.2);
-      const rampDown = 0.25 * Math.exp(-t * 0.45);
-      const phi = phiBase - rampDown;
+      const phi = 0.55 + 0.35 * Math.sin(t * 0.04) + 0.2 * Math.sin(t * 0.07 + 1.2);
       tmpCam.set(
         radius * Math.sin(phi) * Math.cos(theta),
         radius * Math.cos(phi) + 1.9,
@@ -505,9 +503,9 @@ export default function LatentSpaceScene({
   // Keep R3F props stable; otherwise re-creating inline objects can cause camera resets/jumps.
   const dprConfig = useMemo(() => [1, 2] as [number, number], []);
   const glConfig = useMemo(() => ({ antialias: true, alpha: true }), []);
-  // Initial position: from top, then moves to orbit over first few seconds.
+  // Initial position: orbit view (no top-to-orbit motion).
   const cameraConfig = useMemo(
-    () => ({ position: [3, 12, 3] as [number, number, number], fov: 60 }),
+    () => ({ position: [6, 8.7, 0] as [number, number, number], fov: 60 }),
     [],
   );
 
