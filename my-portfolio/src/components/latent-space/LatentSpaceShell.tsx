@@ -1,18 +1,149 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { FileText, Github, Linkedin, Mail, User } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileText, Github, Linkedin, Mail, Pause, Play, User } from "lucide-react";
 import LatentSpaceScene from "./LatentSpaceScene";
 import type { ClusterId, Palette } from "./types";
 
+/** Artists for the Interests → Music carousel. */
+const MUSIC_ARTISTS: Array<{ name: string; image?: string; description?: string; audioSrc?: string }> = [
+  {
+    name: "Jay Chou",
+    image: "/music/jay-chou-fantasy.jpg",
+    audioSrc: "/music/jay-chou.mp3",
+    description:
+      "Jay Chou is a Chinese (Taiwan) singer, songwriter, composer, actor, and director widely known as the \"King of Mandopop.\" Debuting in 2000, he transformed Chinese pop music by blending R&B, hip-hop, classical, and traditional Chinese styles. His influential albums, distinctive voice, and songwriting have made him a major cultural icon worldwide.",
+  },
+  { 
+    name: "JJ Lin",
+    image: "/music/jj-lin-she-say.jpg",
+    audioSrc: "/music/jj-lin.mp3",
+    description:
+      "JJ Lin is a Singaporean singer, songwriter, and music producer celebrated in Mandopop for his expressive vocals and heartfelt songwriting. Debuting in 2003, he gained fame through hit albums and award-winning songs. Known for emotional ballads and strong musical versatility, he remains one of the most influential Asian pop artists.",
+  },
+  { 
+    name: "Eason Chen",
+    image: "/music/eason-chen.jpg",
+    audioSrc: "/music/eason-chen.mp3",
+    description:
+      "Eason Chan is a Hong Kong singer and actor widely regarded as one of the greatest voices in Cantopop. Known for his emotional range, versatile style, and powerful live performances, he has released many acclaimed albums in Cantonese and Mandarin, earning lasting influence across the Chinese-speaking music world.",
+  },
+  { 
+    name: "Joker Xue",
+    image: "/music/joker-xue.jpg",
+    audioSrc: "/music/joker-xue.mp3",
+    description:
+      "Joker Xue is a Chinese singer-songwriter, producer, and entertainer known for his emotional ballads and witty personality. Rising to fame in the 2000s, he built a loyal fanbase through heartfelt lyrics, memorable melodies, and a distinctive blend of humor, vulnerability, and musical sincerity.",
+  },
+  { 
+    name: "David Tao",
+    image: "/music/david-tao.jpg",
+    audioSrc: "/music/david-tao.mp3",
+    description:
+      "David Tao is a Chinese (Taiwan) singer-songwriter, producer, and composer often credited with shaping modern Mandopop. Blending R&B, rock, soul, and pop, he became known for his rich vocals and thoughtful songwriting. Since the late 1990s, his influential albums and musical innovation have earned him lasting acclaim across Asia.",
+  },
+  { 
+    name: "Crowd Lu",
+    image: "/music/crowd-lu.jpg",
+    audioSrc: "/music/crowd-lu.mp3",
+    description:
+      "Crowd Lu is a Chinese (Taiwan) singer-songwriter, composer, and actor known for his warm voice, poetic lyrics, and indie folk-pop style. Rising to fame in the late 2000s, he won praise for his heartfelt storytelling and gentle melodies, becoming a beloved figure in Mandarin music for his sincerity and artistic charm.",
+  },
+  { 
+    name: "Fujii Kaze",
+    image: "/music/fujii-kaze.jpg",
+    audioSrc: "/music/fujii-kaze.mp3",
+    description:
+      "Fujii Kaze is a Japanese singer-songwriter, pianist, and producer known for his soulful voice, genre-blending sound, and natural musicality. Emerging from online piano covers to major success, he gained acclaim for songs that mix pop, jazz, R&B, and Japanese influences. His expressive style has earned a devoted global following.",
+  },
+];
+
+/** Playback volume for Music pop-up audio (0–1). */
+const MUSIC_AUDIO_VOLUME = 0.2;
+
+/** Movies for the Interests → Movies carousel. */
+const MOVIE_PICKS: Array<{
+  title: string;
+  image?: string;
+  description?: string;
+  /** When both set, opening phrase is italic; remainder is normal (for descriptions). */
+  descriptionItalicLead?: string;
+  descriptionRest?: string;
+  /** When both set, only `titleItalicLead` is italic; `titleRest` is normal. */
+  titleItalicLead?: string;
+  titleRest?: string;
+}> = [
+  {
+    title: "The Avengers (2012)",
+    titleItalicLead: "The Avengers",
+    titleRest: " (2012)",
+    image: "/movies/avengers.gif",
+    descriptionItalicLead: "The Avengers",
+    descriptionRest:
+      " is a Marvel superhero film directed by Joss Whedon. It brings together Iron Man, Captain America, Thor, Hulk, Black Widow, and Hawkeye as they unite to stop Loki's invasion of Earth. Blending humor, action, and teamwork, it became a landmark blockbuster in modern superhero cinema.",
+  },
+  {
+    title: "Guardians of the Galaxy Vol. 3 (2023)",
+    titleItalicLead: "Guardians of the Galaxy Vol. 3",
+    titleRest: " (2023)",
+    image: "/movies/guardians-of-the-galaxy-vol-3.jpg",
+    descriptionItalicLead: "Guardians of the Galaxy Vol. 3",
+    descriptionRest:
+      " is a heartfelt and action-packed sci-fi adventure that follows the beloved misfit team as they confront Rocket’s painful past. Blending humor, emotion, and spectacular visuals, the film explores friendship, loss, and redemption while delivering a powerful conclusion to this chapter of the Guardians’ journey.",
+  },
+  {
+    title: "Spider-Man: No Way Home (2021)",
+    titleItalicLead: "Spider-Man: No Way Home",
+    titleRest: " (2021)",
+    image: "/movies/spider-man.jpg",
+    descriptionItalicLead: "Spider-Man: No Way Home",
+    descriptionRest:
+      " is a thrilling superhero film that follows Peter Parker as he faces the consequences of his identity being revealed to the world. With emotional stakes, multiverse chaos, and memorable returning characters, the movie explores sacrifice, responsibility, and what it truly means to be Spider-Man.",
+  },
+  {
+    title: "Deadpool & Wolverine (2024)",
+    titleItalicLead: "Deadpool & Wolverine",
+    titleRest: " (2024)",
+    image: "/movies/deadpool.jpeg",
+    descriptionItalicLead: "Deadpool & Wolverine",
+    descriptionRest:
+      " throws Marvel’s most chaotic antihero together with its most iconic mutant in a violent, self-aware, and darkly funny adventure. Packed with sharp banter, multiverse stakes, and brutal action, the film blends nostalgia and irreverence while exploring friendship, redemption, and the collision of two clashing legends.",
+  },
+  {
+    title: "Interstellar (2014)",
+    titleItalicLead: "Interstellar",
+    titleRest: " (2014)",
+    image: "/movies/interstellar.png",
+    descriptionItalicLead: "Interstellar",
+    descriptionRest:
+      " is a visually stunning science fiction film that follows a former pilot who journeys through space to find a new home for humanity. Blending love, survival, and time-bending science, the movie explores human endurance, sacrifice, and the deep emotional bond between parent and child.",
+  },
+  {
+    title: "Coco (2017)",
+    titleItalicLead: "Coco",
+    titleRest: " (2017)",
+    image: "/movies/coco.jpg",
+    descriptionItalicLead: "Coco",
+    descriptionRest:
+      " is a vibrant animated film that follows young Miguel as he journeys through the Land of the Dead to uncover his family’s hidden past. Filled with music, color, and emotion, the movie explores memory, family, and the importance of honoring those who came before us.",
+  },
+];
+
+/** Painting images for the Interests → Painting carousel. */
+const PAINTING_IMAGES = [
+  { src: "/paintings/painting_vege.png", alt: "Vegetables and produce", title: "Four-Season Vegetables" },
+  { src: "/paintings/painting_plant.png", alt: "Tropical plants", title: "Tropical Plants" },
+  { src: "/paintings/painting_building1.png", alt: "Gongtan Tian Family Watchtower", title: "Gongtan Ancient Town" },
+  { src: "/paintings/painting_building2.png", alt: "Traditional Chinese village", title: "Gongtan Attic House" },
+];
 
 /** Brief intro shown in the profile modal. */
 const BRIEF_INTRO = (
   <>
     <p className="mb-4">
-      Hi, I&apos;m Zhenglin Wang, a senior at Boston University, majoring in Applied Mathematics and minoring in Computer Science. I&apos;ve worked on projects involving machine learning, statistical analysis, and database systems using tools like Python, R, and SQL.
+      Hi, I&apos;m Zhenglin Wang, a upcoming graduate student at Northwestern University with MS in Machine Learning and Data Science (MLDS). This year, I graduated from Boston University with BA in Applied Mathematics with Honors. I&apos;ve worked on projects involving machine learning, statistical analysis, and database systems using tools like Python, R, and SQL.
     </p>
     <p>
       Outside of work and studies, I enjoy traveling around the world, watching movies, playing games, and listening to music. If you have any questions or just want to chat, don&apos;t hesitate to reach out at zhenglin0619@gmail.com!
@@ -24,7 +155,7 @@ const BRIEF_INTRO = (
 const CONTACT_BAR = {
   github: "https://github.com/zhenglin0619",
   linkedin: "https://www.linkedin.com/in/zhenglin-wang",
-  email: "mailto:zlwang@bu.edu",
+  email: "mailto:zhenglin0619@gmail.com",
   resume: "/wang_zhenglin_cv.pdf",
 };
 
@@ -43,24 +174,41 @@ type ClusterContent = {
   itemNodes?: Array<{
     label: string;
     summary: string;
+    popupTitle?: string;
     details?: string[];
   }>;
 };
+
+function parseResearchSupervision(summary: string): { supervisor: string; dates: string } | null {
+  const match = summary.match(/^Research under supervision of (.+) \((.+)\)$/);
+  if (!match) return null;
+  return { supervisor: match[1], dates: match[2] };
+}
 
 const clusterContent: Record<ClusterId, ClusterContent> = {
   education: {
     title: "Education",
     tagline: "",
     description:
-      "Boston University — Bachelor of Arts in Applied Mathematics, Minor in Computer Science.",
+      "Boston University and Northwestern University — academic background in applied mathematics and computer science.",
     itemNodes: [
+      {
+        label: "Northwestern University",
+        summary:
+          "Master of Science in Machine Learning and Data Science (Sep 2026 - Dec 2027)",
+        details: [
+          "GPA: pending",
+          "Honors: pending",
+          "Coursework: Machine Learning, Database and Information Retrieval, Python and R Programming, Data Mining, Generative AI, Deep Learning, Text Analytics, Cloud Engineering, Analytics for Big Data, Dara Warehousing and Visualization",
+        ],
+      },
       {
         label: "Boston University",
         summary:
-          "Bachelor of Arts in Applied Mathematics with a Minor in Computer Science (Jan 2023 - May 2026)",
+          "Bachelor of Arts in Applied Mathematics with Honors · Minor in Computer Science (Jan 2023 - May 2026)",
         details: [
-          "GPA: 3.92/4.00 · Major GPA: 4.00/4.00",
-          "Honors: Dean's List",
+          "GPA: 3.93/4.00 · Major GPA: 4.00/4.00",
+          "Honors: Magna Cum Laude · Dean's List",
           "Coursework: Multivariate Calculus, Linear Algebra, Differential Equations, Probability Theory, Mathematical Statistics, Real Analysis, Complex Analysis, Stochastic Processes, Optimization Methods, Advanced Statistical Analysis, Machine Learning, Data Structures, Algorithms, Database Systems, Artificial Intelligence",
         ],
       },
@@ -110,9 +258,23 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
     description: "Independent research in robust machine learning and explainable tree-based prediction systems.",
     itemNodes: [
       {
+        label: "Manifold-Based k-MC",
+        popupTitle: "Manifold-Based k-Means Clustering (k-MC)",
+        summary: 
+          "Research under supervision of Dr. Matthew Neil Moore (Jan 2026 - May 2026)",
+        details: [
+          "Developed a novel clustering initialization framework, Diffusion-Map Density-Coverage (DMDC), that leverages manifold learning to improve centroid selection in k-means clustering",
+          "Formulated an adaptive coverage objective based on diffusion-space density estimation and greedy optimization, providing a geometry-aware alternative to conventional random initialization methods",
+          "Implemented the full algorithmic pipeline in R, and applied techniques from spectral graph theory, manifold learning, and optimization to construct representative and nonredundant initial centroids that better capture intrinsic data geometry",
+          "Conducted extensive experimental studies on healthcare and behavioral datasets, demonstrating improved cluster quality, stability, and downstream predictive performance, and developed extensions for post-clustering classification and regression using cluster-derived latent variables",
+          "Delivered a 15-minute presentation at the Hudson River Undergraduate Mathematics Conference at Vassar College, titled \"Diffusion-Map Density Coverage Initialization for k-Means Clustering\"",
+        ],
+      },
+      {
         label: "Noise-Resistant k-NN",
+        popupTitle: "Noise-Resistant k-Nearest Neighbors (k-NN)",
         summary:
-          "Research under supervision of Dr. Matthew Neil Moore (Sep 2025 - Present)",
+          "Research under supervision of Dr. Matthew Neil Moore (Sep 2025 - Jan 2026)",
         details: [
           "Developed a noise-resistant extension of k-nearest neighbors by introducing reliability-weighted neighbor aggregation, reducing the influence of mislabeled and atypical training observations",
           "Designed a Reliability-Weighted All-Neighbors (RWAN) framework that replaces hard majority voting with a soft weighting scheme based on both distance and observation reliability",
@@ -123,6 +285,7 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
       },
       {
         label: "Flight Delay Prediction",
+        popupTitle: "Flight Delay Prediction with Tree Models",
         summary:
           "Research under supervision of Professor Shlomo Ta'asan (Aug 2025 - Oct 2025)",
         details: [
@@ -134,20 +297,42 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
       },
     ],
   },
-  art: {
+  interests: {
+    title: "Interests",
+    tagline: "",
+    description: "Hobbies and activities outside of work and studies.",
+    itemNodes: [
+      {
+        label: "Movies",
+        summary: "Pending",
+        details: [
+        ],
+      },
+      {
+        label: "Music",
+        summary: "Pending",
+        details: [
+        ],
+      },
+      {
+        label: "Painting",
+        summary: "Pending",
+        details: [
+        ],
+      },
+      {
+        label: "Piano",
+        summary: "Pending",
+        details: [
+        ],
+      },
+    ],
+  },
+  projects: {
     title: "Projects",
     tagline: "",
     description: "Course and personal projects in machine learning, recommendation systems, and interactive applications.",
     itemNodes: [
-      {
-        label: "Travel Agent Engine",
-        summary: "",
-        details: [
-          "Built a parser to expand travel history strings into per (user, destination) rating rows, merged with destination attributes for data preprocessing",
-          "Implemented seven base classifiers (k-NN, Decision Tree, Random Forest, SVM, KMC, LightGBM, XGBoost) and combined them via stacking with a MLR meta-learner for optimal model weighting",
-          "Designed an interaction layer to assist users in filtering preferred destinations post-recommendation",
-        ],
-      },
       {
         label: "Personal Website",
         summary: "",
@@ -155,6 +340,15 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
           "Developed and deployed a personal portfolio website using Next.js, React, TypeScript, and Tailwind CSS, with componentized sections for education, experience, research, and projects",
           "Designed an interactive latent-space style 3D scene and node navigation to let visitors explore profile content, with smooth motion transitions and responsive interaction behavior",
           "Engineered reusable detail modals and dynamic content rendering logic so each record can present specific titles, descriptions, logos, and external links without duplicating UI code",
+        ],
+      },
+      {
+        label: "Travel Agent Engine",
+        summary: "",
+        details: [
+          "Built a parser to expand travel history strings into per (user, destination) rating rows, merged with destination attributes for data preprocessing",
+          "Implemented seven base classifiers (k-NN, Decision Tree, Random Forest, SVM, KMC, LightGBM, XGBoost) and combined them via stacking with a MLR meta-learner for optimal model weighting",
+          "Designed an interaction layer to assist users in filtering preferred destinations post-recommendation",
         ],
       },
     ],
@@ -165,7 +359,8 @@ const clusterColors: Record<ClusterId, string> = {
   education: "#7dc8ff", // brighter blue
   experience: "#00ff41", // green
   research: "#ff3b30", // red
-  art: "#ffd84d", // yellow
+  projects: "#ffd84d", // yellow
+  interests: "#F4A6A6", // pastel coral
 };
 
 const clusterNodes: Array<{ id: ClusterId; nodeClassName: string; label: string }> = [
@@ -181,13 +376,18 @@ const clusterNodes: Array<{ id: ClusterId; nodeClassName: string; label: string 
   },
   {
     id: "research",
-    nodeClassName: "left-[20%] top-38",
+    nodeClassName: "left-[20%] top-35",
     label: "Researches",
   },
   {
-    id: "art",
-    nodeClassName: "left-[17%] top-[55%] -translate-y-1/2",
+    id: "projects",
+    nodeClassName: "left-[15%] top-[43%] -translate-y-1/2",
     label: "Projects",
+  },
+  {
+    id: "interests",
+    nodeClassName: "left-[17%] top-[61%] -translate-y-1/2",
+    label: "Interests",
   },
 ];
 
@@ -200,6 +400,11 @@ export default function LatentSpaceShell() {
   const [showIntroModal, setShowIntroModal] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
   const [greetingAlt, setGreetingAlt] = useState(false);
+  const [paintingIndex, setPaintingIndex] = useState(0);
+  const [movieIndex, setMovieIndex] = useState(0);
+  const [musicIndex, setMusicIndex] = useState(0);
+  const [playingMusicIndex, setPlayingMusicIndex] = useState<number | null>(null);
+  const musicAudioRef = useRef<HTMLAudioElement>(null);
   /** Scales 3D point-cloud spread (cluster spatial size). */
   const [clusterSpread, setClusterSpread] = useState(1.25);
 
@@ -227,6 +432,12 @@ export default function LatentSpaceShell() {
     };
   }, []);
 
+  // Pause audio when switching to another artist in the Music carousel
+  useEffect(() => {
+    setPlayingMusicIndex(null);
+    musicAudioRef.current?.pause();
+  }, [musicIndex]);
+
   useEffect(() => {
     const id = window.setInterval(() => {
       setGreetingAlt((prev) => !prev);
@@ -249,10 +460,16 @@ export default function LatentSpaceShell() {
     !!selectedItem &&
     ((activeCluster === "education" && selectedItem.label === "Boston University") ||
       (activeCluster === "experience" && selectedItem.label === "Teaching Assistant"));
+  const showNorthwesternLogo =
+    !!selectedItem && activeCluster === "education" && selectedItem.label === "Northwestern University";
   const showBlockfishLogo =
     !!selectedItem && activeCluster === "experience" && selectedItem.label.includes("Blockfish");
   const showWangyiLogo =
     !!selectedItem && activeCluster === "experience" && selectedItem.label.includes("Wangyi");
+  const researchSupervision =
+    activeCluster === "research" && selectedItem?.summary
+      ? parseResearchSupervision(selectedItem.summary)
+      : null;
 
   const clusterSpreadPct = (clusterSpread - 0.35) / (2.4 - 0.35);
   // Thumb position 5%–95% so it stays inside track (avoids overflow on mobile)
@@ -531,7 +748,7 @@ export default function LatentSpaceShell() {
         ) : null}
 
         {/* Pop-up window */}
-        <AnimatePresence>
+        <AnimatePresence onExitComplete={() => { setPaintingIndex(0); setMovieIndex(0); setMusicIndex(0); setPlayingMusicIndex(null); musicAudioRef.current?.pause(); }}>
           {hasSelectedCluster && selectedItemIndex !== null && activeContent.itemNodes?.[selectedItemIndex] ? (
             <motion.div
               className="absolute inset-0 pointer-events-auto flex items-center justify-center bg-black/55 px-4 z-40"
@@ -540,28 +757,330 @@ export default function LatentSpaceShell() {
               exit={{ opacity: 0 }}
             >
               <motion.div
-                className="overflow-auto rounded-2xl border-2 border-white/40 bg-[#0d0d0d]/98 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.6)] ring-2 ring-white/15 p-4 md:p-6 flex flex-col w-[min(760px,95vw)] max-h-[85vh] md:max-h-[78vh]"
+                className={`overflow-auto rounded-2xl border-2 border-white/40 bg-[#0d0d0d]/98 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.6)] ring-2 ring-white/15 p-4 md:p-6 flex flex-col ${
+                  activeCluster === "interests" && selectedItem?.label === "Painting"
+                    ? "w-[min(1200px,98vw)] max-h-[94vh] md:max-h-[92vh]"
+                    : (activeCluster === "interests" && selectedItem?.label === "Piano") ||
+                      (activeCluster === "interests" && selectedItem?.label === "Music") ||
+                      (activeCluster === "interests" && selectedItem?.label === "Movies")
+                      ? "w-[min(920px,98vw)] max-h-[94vh] md:max-h-[90vh]"
+                      : "w-[min(760px,95vw)] max-h-[85vh] md:max-h-[78vh]"
+                }`}
                 initial={{ y: 10, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 10, opacity: 0 }}
                 transition={{ duration: 0.18 }}
               >
-                <>
+                {activeCluster === "interests" && selectedItem?.label === "Movies" ? (
+                  /* Movies carousel pop-up */
+                  <>
+                    <div className="flex items-center justify-between gap-3 mb-4">
+                      <h2 className="text-[19px] md:text-[22px] font-semibold" style={{ color: activeClusterColor }}>
+                        Movies
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => { setMovieIndex(0); setSelectedItemIndex(null); }}
+                        className="rounded-md border-2 border-white/35 px-4 py-2 text-sm font-semibold tracking-wide text-white/90 hover:bg-white/15 shrink-0"
+                      >
+                        Close
+                      </button>
+                    </div>
+                    <div className="relative flex items-center justify-center gap-2 min-h-[40vh] py-8">
+                      <button
+                        type="button"
+                        onClick={() => setMovieIndex((i) => (i === 0 ? MOVIE_PICKS.length - 1 : i - 1))}
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/40 bg-black/50 text-white/95 hover:bg-white/20 transition-colors"
+                        aria-label="Previous movie"
+                      >
+                        <ChevronLeft className="h-6 w-6" />
+                      </button>
+                      <div className="flex-1 flex flex-col justify-center items-center gap-3 md:gap-4 max-w-5xl w-full min-w-0">
+                        {MOVIE_PICKS[movieIndex].image ? (
+                          <>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={MOVIE_PICKS[movieIndex].image}
+                              alt={MOVIE_PICKS[movieIndex].title}
+                              className="max-w-[min(550px,96vw)] w-full rounded-lg border-2 border-white/25 object-cover aspect-video"
+                            />
+                          </>
+                        ) : null}
+                        <div className="text-2xl md:text-3xl font-semibold text-white/95 text-center px-2">
+                          {MOVIE_PICKS[movieIndex].titleItalicLead != null &&
+                          MOVIE_PICKS[movieIndex].titleRest != null ? (
+                            <>
+                              <span className="italic">{MOVIE_PICKS[movieIndex].titleItalicLead}</span>
+                              <span className="not-italic">{MOVIE_PICKS[movieIndex].titleRest}</span>
+                            </>
+                          ) : (
+                            MOVIE_PICKS[movieIndex].title
+                          )}
+                        </div>
+                        {MOVIE_PICKS[movieIndex].descriptionItalicLead != null &&
+                        MOVIE_PICKS[movieIndex].descriptionRest != null ? (
+                          <p className="text-[12px] leading-snug md:text-[15px] md:leading-relaxed text-white/85 text-center mt-1 px-1 md:px-2">
+                            <span className="italic">{MOVIE_PICKS[movieIndex].descriptionItalicLead}</span>
+                            <span className="not-italic">{MOVIE_PICKS[movieIndex].descriptionRest}</span>
+                          </p>
+                        ) : MOVIE_PICKS[movieIndex].description ? (
+                          <p className="text-[12px] leading-snug md:text-[15px] md:leading-relaxed text-white/85 text-center mt-1 px-1 md:px-2">
+                            {MOVIE_PICKS[movieIndex].description}
+                          </p>
+                        ) : null}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setMovieIndex((i) => (i === MOVIE_PICKS.length - 1 ? 0 : i + 1))}
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/40 bg-black/50 text-white/95 hover:bg-white/20 transition-colors"
+                        aria-label="Next movie"
+                      >
+                        <ChevronRight className="h-6 w-6" />
+                      </button>
+                    </div>
+                    <div className="mt-1.5 text-center text-sm text-white/70">
+                      {movieIndex + 1} / {MOVIE_PICKS.length}
+                    </div>
+                    <div className="mt-6 sm:hidden flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() => { setMovieIndex(0); setSelectedItemIndex(null); }}
+                        className="w-fit rounded border border-white/35 px-3 py-2 text-xs font-semibold tracking-wide text-white/90 hover:bg-white/15"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </>
+                ) : activeCluster === "interests" && selectedItem?.label === "Music" ? (
+                  /* Music artist carousel pop-up */
+                  <>
+                    <div className="flex items-center justify-between gap-3 mb-3 md:mb-4">
+                      <h2 className="text-[17px] md:text-[22px] font-semibold" style={{ color: activeClusterColor }}>
+                        Music
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => { setMusicIndex(0); setSelectedItemIndex(null); }}
+                        className="rounded-md border-2 border-white/35 px-4 py-2 text-sm font-semibold tracking-wide text-white/90 hover:bg-white/15 shrink-0"
+                      >
+                        Close
+                      </button>
+                    </div>
+                    <div className="relative flex items-center justify-center gap-1.5 md:gap-2 min-h-0 py-4 md:min-h-[40vh] md:py-8">
+                      <button
+                        type="button"
+                        onClick={() => setMusicIndex((i) => (i === 0 ? MUSIC_ARTISTS.length - 1 : i - 1))}
+                        className="flex h-9 w-9 md:h-10 md:w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/40 bg-black/50 text-white/95 hover:bg-white/20 transition-colors"
+                        aria-label="Previous artist"
+                      >
+                        <ChevronLeft className="h-5 w-5 md:h-6 md:w-6" />
+                      </button>
+                      <div className="flex-1 flex flex-col justify-center items-center gap-2 md:gap-4 max-w-2xl min-w-0">
+                        {MUSIC_ARTISTS[musicIndex].image ? (
+                          <>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={MUSIC_ARTISTS[musicIndex].image}
+                              alt={MUSIC_ARTISTS[musicIndex].name}
+                              className="max-w-[min(200px,78vw)] md:max-w-[min(280px,90vw)] w-full rounded-lg border-2 border-white/25 object-cover aspect-square"
+                            />
+                            <div className="flex items-center justify-center gap-2 md:gap-4">
+                              <div className="text-lg md:text-3xl font-semibold text-white/95 text-center">
+                                {MUSIC_ARTISTS[musicIndex].name}
+                              </div>
+                              {MUSIC_ARTISTS[musicIndex].audioSrc ? (
+                                <>
+                                  <audio
+                                    ref={musicAudioRef}
+                                    src={MUSIC_ARTISTS[musicIndex].audioSrc}
+                                    onLoadedMetadata={(e) => {
+                                      e.currentTarget.volume = MUSIC_AUDIO_VOLUME;
+                                    }}
+                                    onPlay={() => setPlayingMusicIndex(musicIndex)}
+                                    onPause={() => setPlayingMusicIndex(null)}
+                                    onEnded={() => setPlayingMusicIndex(null)}
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const audio = musicAudioRef.current;
+                                      if (audio) {
+                                        if (playingMusicIndex === musicIndex) {
+                                          audio.pause();
+                                        } else {
+                                          audio.volume = MUSIC_AUDIO_VOLUME;
+                                          audio.play().catch(() => {});
+                                        }
+                                      }
+                                    }}
+                                    className="flex h-8 w-8 md:h-9 md:w-9 shrink-0 items-center justify-center rounded-full border-2 border-white/40 bg-black/50 text-white/95 hover:bg-white/20 transition-colors"
+                                    aria-label={playingMusicIndex === musicIndex ? "Pause music" : "Play music"}
+                                  >
+                                    {playingMusicIndex === musicIndex ? <Pause className="h-4 w-4 md:h-5 md:w-5 fill-current" strokeWidth={1.5} /> : <Play className="h-4 w-4 md:h-5 md:w-5 fill-current" strokeWidth={1.5} />}
+                                  </button>
+                                </>
+                              ) : null}
+                            </div>
+                            {MUSIC_ARTISTS[musicIndex].description ? (
+                              <p className="text-[12px] leading-snug md:text-[15px] md:leading-relaxed text-white/85 text-center mt-1 md:mt-2 px-0.5">
+                                {MUSIC_ARTISTS[musicIndex].description}
+                              </p>
+                            ) : null}
+                          </>
+                        ) : (
+                          <div className="text-lg md:text-3xl font-semibold text-white/95 text-center">
+                            {MUSIC_ARTISTS[musicIndex].name}
+                          </div>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setMusicIndex((i) => (i === MUSIC_ARTISTS.length - 1 ? 0 : i + 1))}
+                        className="flex h-9 w-9 md:h-10 md:w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/40 bg-black/50 text-white/95 hover:bg-white/20 transition-colors"
+                        aria-label="Next artist"
+                      >
+                        <ChevronRight className="h-5 w-5 md:h-6 md:w-6" />
+                      </button>
+                    </div>
+                    <div className="mt-1.5 text-center text-xs md:text-sm text-white/70">
+                      {musicIndex + 1} / {MUSIC_ARTISTS.length}
+                    </div>
+                    <div className="mt-6 sm:hidden flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() => { setMusicIndex(0); setSelectedItemIndex(null); }}
+                        className="w-fit rounded border border-white/35 px-3 py-2 text-xs font-semibold tracking-wide text-white/90 hover:bg-white/15"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </>
+                ) : activeCluster === "interests" && selectedItem?.label === "Piano" ? (
+                  /* Piano video pop-up */
+                  <>
+                    <div className="flex items-center justify-between gap-3 mb-4">
+                      <h2 className="text-[19px] md:text-[22px] font-semibold" style={{ color: activeClusterColor }}>
+                        Piano
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedItemIndex(null)}
+                        className="rounded-md border-2 border-white/35 px-4 py-2 text-sm font-semibold tracking-wide text-white/90 hover:bg-white/15 shrink-0"
+                      >
+                        Close
+                      </button>
+                    </div>
+                    <div className="relative flex justify-center items-center min-h-[60vh]">
+                      <video
+                        src="/piano.mp4"
+                        controls
+                        className="max-w-full max-h-[55vh] w-auto rounded-lg"
+                        playsInline
+                      >
+                        Your browser does not support the video tag.
+                      </video>
+                    </div>
+                    <div className="-mt-1 text-center">
+                      <div className="text-xl md:text-2xl font-medium text-white/95">&quot;Greatest Works of Art&quot; by Jay Chou</div>
+                    </div>
+                    <div className="mt-6 sm:hidden flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedItemIndex(null)}
+                        className="w-fit rounded border border-white/35 px-3 py-2 text-xs font-semibold tracking-wide text-white/90 hover:bg-white/15"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </>
+                ) : activeCluster === "interests" && selectedItem?.label === "Painting" ? (
+                  /* Painting carousel pop-up */
+                  <>
+                    <div className="flex items-center justify-between gap-3 mb-4">
+                      <h2 className="text-[19px] md:text-[22px] font-semibold" style={{ color: activeClusterColor }}>
+                        Painting
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => { setPaintingIndex(0); setSelectedItemIndex(null); }}
+                        className="rounded-md border-2 border-white/35 px-4 py-2 text-sm font-semibold tracking-wide text-white/90 hover:bg-white/15 shrink-0"
+                      >
+                        Close
+                      </button>
+                    </div>
+                    <div className="relative flex items-center justify-center gap-2 min-h-[65vh]">
+                      <button
+                        type="button"
+                        onClick={() => setPaintingIndex((i) => (i === 0 ? PAINTING_IMAGES.length - 1 : i - 1))}
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/40 bg-black/50 text-white/95 hover:bg-white/20 transition-colors"
+                        aria-label="Previous painting"
+                      >
+                        <ChevronLeft className="h-6 w-6" />
+                      </button>
+                      <div className={`relative flex-1 flex justify-center items-center overflow-hidden ${paintingIndex >= 2 ? "max-h-[70vh]" : "max-h-[85vh]"}`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={PAINTING_IMAGES[paintingIndex].src}
+                          alt={PAINTING_IMAGES[paintingIndex].alt}
+                          className={`max-w-full w-auto object-contain ${paintingIndex >= 2 ? "max-h-[68vh]" : "max-h-[85vh]"}`}
+                          loading="eager"
+                          draggable={false}
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setPaintingIndex((i) => (i === PAINTING_IMAGES.length - 1 ? 0 : i + 1))}
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/40 bg-black/50 text-white/95 hover:bg-white/20 transition-colors"
+                        aria-label="Next painting"
+                      >
+                        <ChevronRight className="h-6 w-6" />
+                      </button>
+                    </div>
+                    <div className="mt-1.5 text-center space-y-1">
+                      <div className="text-xl font-medium text-white/95">
+                        {PAINTING_IMAGES[paintingIndex].title}
+                      </div>
+                      <div className="text-sm text-white/70">
+                        {paintingIndex + 1} / {PAINTING_IMAGES.length}
+                      </div>
+                    </div>
+                    <div className="mt-6 sm:hidden flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() => { setPaintingIndex(0); setSelectedItemIndex(null); }}
+                        className="w-fit rounded border border-white/35 px-3 py-2 text-xs font-semibold tracking-wide text-white/90 hover:bg-white/15"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-3">
-                    <h2 className="text-[19px] md:text-[22px] font-semibold" style={{ color: activeClusterColor }}>
-                      {activeCluster === "art" && selectedItem?.label === "Travel Agent Engine"
-                        ? "Travel Agent Engine with Recommender System"
-                        : activeCluster === "research" && selectedItem?.label === "Flight Delay Prediction"
-                          ? "Flight Delay Prediction with Tree Models"
-                          : activeCluster === "research" && selectedItem?.label === "Noise-Resistant k-NN"
-                            ? "Noise-Resistant k-NN for Medical Applications"
-                          : activeCluster === "experience" && selectedItem?.label === "Data Analyst, Blockfish"
-                            ? "Data Analyst Intern at Blockfish"
-                          : activeCluster === "experience" && selectedItem?.label === "Data Analyst, Wangyi"
-                            ? "Data Analyst Intern at Wangyi Air Tickets"
-                          : activeContent.itemNodes[selectedItemIndex].label}
-                    </h2>
+                    <div className={`flex items-center min-w-0 ${showNorthwesternLogo ? "gap-4" : ""}`}>
+                      <h2 className="text-[19px] md:text-[22px] font-semibold shrink-0" style={{ color: activeClusterColor }}>
+                        {activeCluster === "projects" && selectedItem?.label === "Travel Agent Engine"
+                          ? "Travel Agent Engine with Recommender System"
+                          : selectedItem?.popupTitle
+                            ? selectedItem.popupTitle
+                            : activeCluster === "experience" && selectedItem?.label === "Data Analyst, Blockfish"
+                              ? "Data Analyst Intern at Blockfish"
+                            : activeCluster === "experience" && selectedItem?.label === "Data Analyst, Wangyi"
+                              ? "Data Analyst Intern at Wangyi Air Tickets"
+                            : activeContent.itemNodes[selectedItemIndex].label}
+                      </h2>
+                      {showNorthwesternLogo ? (
+                        <Image
+                          src="/northwestern-mccormick-logo.png"
+                          alt="Northwestern University McCormick School of Engineering logo"
+                          width={200}
+                          height={48}
+                          className="h-11 w-auto shrink-0 rounded-sm border border-white/30 bg-white px-0.5"
+                          priority
+                        />
+                      ) : null}
+                    </div>
                     {showBostonLogo ? (
                       <Image
                         src={
@@ -611,9 +1130,15 @@ export default function LatentSpaceShell() {
                 </div>
 
                 <p className="mt-4 text-[15px] leading-relaxed text-white/90">
-                  {activeCluster === "education" && selectedItem?.label === "Boston University" ? (
+                  {activeCluster === "education" && selectedItem?.label === "Northwestern University" ? (
                     <>
-                      <strong>Bachelor of Arts in Applied Mathematics with a Minor in Computer Science</strong>
+                      <strong>Master of Science in Machine Learning and Data Science</strong>
+                      <br />
+                      {"Sep 2026 - Dec 2027"}
+                    </>
+                  ) : activeCluster === "education" && selectedItem?.label === "Boston University" ? (
+                    <>
+                      <strong>Bachelor of Arts in Applied Mathematics with Honors and Minor in Computer Science</strong>
                       <br />
                       {"Jan 2023 - May 2026"}
                     </>
@@ -631,17 +1156,12 @@ export default function LatentSpaceShell() {
                     <>
                       {"July 2024 - Sep 2024 · Chongqing, China"}
                     </>
-                  ) : activeCluster === "research" &&
-                    selectedItem?.label === "Noise-Resistant k-NN" ? (
+                  ) : researchSupervision ? (
                     <>
-                      <strong>Research under supervision of Dr. Matthew Neil Moore</strong>
-                      {" (Sep 2025 - Present)"}
-                    </>
-                  ) : activeCluster === "research" &&
-                    selectedItem?.label === "Flight Delay Prediction" ? (
-                    <>
-                      <strong>Research under supervision of Professor Shlomo Ta&apos;asan</strong>
-                      {" (Aug 2025 - Oct 2025)"}
+                      <strong>Research under supervision of {researchSupervision.supervisor}</strong>
+                      {" ("}
+                      {researchSupervision.dates}
+                      {")"}
                     </>
                   ) : (
                     activeContent.itemNodes[selectedItemIndex].summary
@@ -657,7 +1177,7 @@ export default function LatentSpaceShell() {
                           <>
                             {detail.split("MAA Northeastern Section")[0]}
                             <a
-                              href="https://www.northeastern.maa.org/"
+                              href="https://www.northeastern.maa.org/fall2025"
                               target="_blank"
                               rel="noopener noreferrer"
                               className="underline decoration-white/75 underline-offset-2 hover:text-white"
@@ -694,6 +1214,48 @@ export default function LatentSpaceShell() {
                             </a>
                             {detail.split("MAA Northeastern Section")[1]}
                           </>
+                        ) : detail.includes("Hudson River Undergraduate Mathematics Conference") &&
+                        detail.includes("Diffusion-Map Density Coverage Initialization for k-Means Clustering") ? (
+                          <>
+                            {detail.split("Hudson River Undergraduate Mathematics Conference")[0]}
+                            <a
+                              href="https://www.northeastern.maa.org/events/lcail7s16gppbm6nnm0d7vz8p45wjy"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline decoration-white/75 underline-offset-2 hover:text-white"
+                            >
+                              Hudson River Undergraduate Mathematics Conference
+                            </a>
+                            {detail
+                              .split("Hudson River Undergraduate Mathematics Conference")[1]
+                              .split("Diffusion-Map Density Coverage Initialization for k-Means Clustering")[0]}
+                            <a
+                              href="/hrumc_ppt.pdf"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline decoration-white/75 underline-offset-2 hover:text-white"
+                            >
+                              Diffusion-Map Density Coverage Initialization for k-Means Clustering
+                            </a>
+                            {
+                              detail
+                                .split("Hudson River Undergraduate Mathematics Conference")[1]
+                                .split("Diffusion-Map Density Coverage Initialization for k-Means Clustering")[1]
+                            }
+                          </>
+                        ) : detail.includes("Hudson River Undergraduate Mathematics Conference") ? (
+                          <>
+                            {detail.split("Hudson River Undergraduate Mathematics Conference")[0]}
+                            <a
+                              href="https://www.northeastern.maa.org/events/lcail7s16gppbm6nnm0d7vz8p45wjy"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline decoration-white/75 underline-offset-2 hover:text-white"
+                            >
+                              Hudson River Undergraduate Mathematics Conference
+                            </a>
+                            {detail.split("Hudson River Undergraduate Mathematics Conference")[1]}
+                          </>
                         ) : detail.includes("A Noise-Resistant k-Nearest Neighbors Classification") ? (
                           <>
                             {detail.split("A Noise-Resistant k-Nearest Neighbors Classification")[0]}
@@ -715,6 +1277,20 @@ export default function LatentSpaceShell() {
                   </ul>
                 ) : null}
 
+                {activeCluster === "education" &&
+                selectedItem?.label === "Boston University" ? (
+                  <div className="mt-5">
+                    <a
+                      href="/honors_thesis.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-[15px] font-semibold tracking-wide text-white/95 hover:bg-white/15"
+                    >
+                      Navigate to the Honors Thesis
+                    </a>
+                  </div>
+                ) : null}
+
                 {activeCluster === "research" &&
                 selectedItem?.label === "Flight Delay Prediction" ? (
                   <div className="mt-5">
@@ -729,7 +1305,7 @@ export default function LatentSpaceShell() {
                   </div>
                 ) : null}
 
-                {activeCluster === "art" &&
+                {activeCluster === "projects" &&
                 selectedItem?.label === "Travel Agent Engine" ? (
                   <div className="mt-5">
                     <a
@@ -743,7 +1319,7 @@ export default function LatentSpaceShell() {
                   </div>
                 ) : null}
 
-                {activeCluster === "art" &&
+                {activeCluster === "projects" &&
                 selectedItem?.label === "Personal Website" ? (
                   <div className="mt-5">
                     <a
@@ -766,7 +1342,8 @@ export default function LatentSpaceShell() {
                     Close
                   </button>
                 </div>
-                </>
+                  </>
+                )}
               </motion.div>
             </motion.div>
           ) : null}
@@ -783,7 +1360,7 @@ export default function LatentSpaceShell() {
               onClick={() => setShowIntroModal(false)}
             >
               <motion.div
-                className="w-[min(560px,94vw)] rounded-2xl border-2 border-white/40 bg-[#0d0d0d]/98 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.6)] ring-2 ring-white/15 p-4 md:p-6 max-h-[90vh] overflow-auto flex flex-col"
+                className="w-[min(880px,94vw)] rounded-2xl border-2 border-white/40 bg-[#0d0d0d]/98 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.6)] ring-2 ring-white/15 p-4 md:p-6 max-h-[90vh] overflow-auto flex flex-col"
                 initial={{ y: 10, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 10, opacity: 0 }}
@@ -800,9 +1377,21 @@ export default function LatentSpaceShell() {
                     Close
                   </button>
                 </div>
-                <div className="mt-4 text-[17px] leading-relaxed text-white/90">
-                  {BRIEF_INTRO}
-                  <p className="mt-4 pt-4 border-t border-white/20 text-white/80">Languages: English, Mandarin</p>
+                <div className="mt-4 flex flex-col sm:flex-row gap-5 sm:gap-6 items-start">
+                  <div className="min-w-0 flex-1 text-[17px] leading-relaxed text-white/90">
+                    {BRIEF_INTRO}
+                    <p className="mt-4 pt-4 border-t border-white/20 text-white/80">Languages: English, Mandarin</p>
+                  </div>
+                  <div className="shrink-0 mx-auto sm:mx-0">
+                    <Image
+                      src="/about-me-graduation.png"
+                      alt="Zhenglin Wang at Boston University graduation"
+                      width={300}
+                      height={400}
+                      className="w-[min(280px,76vw)] h-auto rounded-xl border-2 border-white/30 object-cover"
+                      priority
+                    />
+                  </div>
                 </div>
                 <div className="mt-6 md:hidden flex justify-center">
                   <button
