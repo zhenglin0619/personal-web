@@ -143,7 +143,7 @@ const PAINTING_IMAGES = [
 const BRIEF_INTRO = (
   <>
     <p className="mb-4">
-      Hi, I&apos;m Zhenglin Wang, an upcoming graduate student at Northwestern University with MS in Machine Learning and Data Science (MLDS). This year, I graduated from Boston University with BA in Applied Mathematics with Honors. I&apos;ve worked on projects involving machine learning, statistical analysis, and database systems using tools like Python, R, and SQL.
+      Hi, I'm Zhenglin Wang, an incoming graduate student in the Machine Learning and Data Science (MLDS) program at Northwestern University. I recently graduated from Boston University with a BA in Applied Mathematics with Honors and a minor in Computer Science. My academic and project experience includes machine learning, statistical analysis, data science, and database systems, with hands-on experience using Python, R, SQL, and related technologies.
     </p>
     <p>
       Outside of work and studies, I enjoy traveling around the world, watching movies, playing games, and listening to music. If you have any questions or just want to chat, don&apos;t hesitate to reach out at zhenglin0619@gmail.com!
