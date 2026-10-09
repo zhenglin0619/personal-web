@@ -143,10 +143,10 @@ const PAINTING_IMAGES = [
 const BRIEF_INTRO = (
   <>
     <p className="mb-4">
-      Hi, I'm Zhenglin Wang, an incoming graduate student in the Machine Learning and Data Science (MLDS) program at Northwestern University. I recently graduated from Boston University with a BA in Applied Mathematics with Honors and a minor in Computer Science. My academic and project experience includes machine learning, statistical analysis, data science, and database systems, with hands-on experience using Python, R, SQL, and related technologies.
+      Hi, I'm Zhenglin Wang, a graduate student in the Machine Learning and Data Science (MLDS) program at Northwestern University. I earned my Bachelor's Degree in Applied Mathematics with Honors and minored in Computer Science from Boston University. Building on that foundation, I explore machine learning, statistical analysis, and database systems through coursework and hands-on projects, using Python, R, and SQL to turn data into practical insights.
     </p>
     <p>
-      Outside of work and studies, I enjoy traveling around the world, watching movies, playing games, and listening to music. If you have any questions or just want to chat, don&apos;t hesitate to reach out at zhenglin0619@gmail.com!
+      Outside of work and studies, I enjoy traveling around the world, watching movies, and listening to music, and I'm also a big fan of Marvel Studios. If you have any questions or just want to chat, don&apos;t hesitate to reach out at zhenglin0619@gmail.com!
     </p>
   </>
 );
@@ -156,7 +156,7 @@ const CONTACT_BAR = {
   github: "https://github.com/zhenglin0619",
   linkedin: "https://www.linkedin.com/in/zhenglin-wang",
   email: "mailto:zhenglin0619@gmail.com",
-  resume: "/wang_zhenglin_cv.pdf",
+  resume: "/wang_zhenglin_resume.pdf",
 };
 
 const DEFAULT_PALETTE: Palette = {
@@ -193,23 +193,22 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
       "Boston University and Northwestern University — academic background in applied mathematics and computer science.",
     itemNodes: [
       {
+        label: "Boston University",
+        summary:
+          "Bachelor of Arts in Applied Mathematics with Honors · Minor in Computer Science (Jan 2023 - May 2026)",
+        details: [
+          "GPA: 3.93/4.00 | Major GPA: 4.00/4.00",
+          "Honors: Magna Cum Laude",
+          "Coursework: Multivariate Calculus, Linear Algebra, Differential Equations, Probability Theory, Mathematical Statistics, Real Analysis, Complex Analysis, Optimization Methods, Stochastic Processes, Advanced Statistical Analysis, Machine Learning, Data Structures, Algorithms, Database Systems",
+        ],
+      },
+      {
         label: "Northwestern University",
         summary:
           "Master of Science in Machine Learning and Data Science (Sep 2026 - Dec 2027)",
         details: [
           "GPA: pending",
-          "Honors: pending",
-          "Coursework: Machine Learning, Database and Information Retrieval, Python and R Programming, Data Mining, Generative AI, Deep Learning, Text Analytics, Cloud Engineering, Analytics for Big Data, Dara Warehousing and Visualization",
-        ],
-      },
-      {
-        label: "Boston University",
-        summary:
-          "Bachelor of Arts in Applied Mathematics with Honors · Minor in Computer Science (Jan 2023 - May 2026)",
-        details: [
-          "GPA: 3.93/4.00 · Major GPA: 4.00/4.00",
-          "Honors: Magna Cum Laude · Dean's List",
-          "Coursework: Multivariate Calculus, Linear Algebra, Differential Equations, Probability Theory, Mathematical Statistics, Real Analysis, Complex Analysis, Stochastic Processes, Optimization Methods, Advanced Statistical Analysis, Machine Learning, Data Structures, Algorithms, Database Systems, Artificial Intelligence",
+          "Coursework: Machine Learning, Deep Learning, Data Engineering, Data Mining, Databases and Information Retrieval, Generative AI, Cloud Engineering, Analytics for Big Data, Text Analytics, Data Warehousing and Visualization",
         ],
       },
     ],
@@ -220,34 +219,32 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
     description: "Professional experience across teaching support, analytics, and aviation data systems.",
     itemNodes: [
       {
-        label: "Teaching Assistant",
-        summary:
-          "Department of Mathematics & Statistics at Boston University (Sep 2025 - Dec 2025) · Boston, MA",
+        label: "Data Analyst, Wangyi",
+        summary: "Data Analyst Intern at Chongqing Wangyi Air Tickets Services Co. (July 2024 - Sep 2024) · Chongqing, China",
         details: [
-          "Undergraduate Teaching Assistant for CAS MA121 Calculus for the Life and Social Sciences I",
-          "Helped professors prepare and deliver course materials for a class of 120 students, improving performance and comprehension",
-          "Organized 5 weekly tutorial sessions, offering customized academic support and sharing learning strategies",
-          "Specialized in preparing and designing focused review sessions before each exam",
+          "Integrated and cleaned multi-source data, including approximately 8,000 daily ticketing transactions, historical flight records, weather conditions, and airport operational data to support downstream statistical analysis",
+          "Built statistical forecasting algorithms by analyzing historical flight patterns, contributing to the development of an internal decision-support website for estimating flight delay probabilities and risk levels",
+          "Contributed to an internal analytics platform that reduced approximately 30% – 35% monthly data procurement costs",
         ],
       },
       {
         label: "Data Analyst, Blockfish",
         summary: "Data Analyst Intern at Blockfish (June 2025 - Aug 2025) · San Jose, CA",
         details: [
-          "Built SQL query logic and partnered with front-end teammates to design a dashboard monitoring system",
-          "Contributed to Scrum process with two-week sprint cycles, including backlog tracking and task prioritization",
-          "Established SSH remote connections to GPU nodes to monitor real-time status of the MetaY GPU platform, including temperature, power consumption, and load rate",
+          "Designed core SQL queries to support a dashboard monitoring system, collaborating with front-end engineers to visualize GPU rental activity, resource utilization, and operational performance metrics",
+          "Established an SSH remote connection to GPU nodes to monitor the real-time operational status of the MetaY GPU computing platform, including temperature, power consumption, and load rate",
+          "Collaborated with cross-functional engineering teams in Agile sprints, contributing to feature development, backlog management, and task prioritization for the GPU platform",
           "Reviewed cutting-edge LLM research papers, attended Web 3.0 and AI industry networking events to promote products, and assisted in competitive research",
         ],
       },
       {
-        label: "Data Analyst, Wangyi",
-        summary: "Data Analyst Intern at Chongqing Wangyi Air Tickets Services Co. (July 2024 - Sep 2024) · Chongqing, China",
+        label: "Teaching Assistant",
+        summary:
+          "Department of Mathematics & Statistics at Boston University (Sep 2025 - Dec 2025) · Boston, MA",
         details: [
-          "Participated in development of an internal website for forecasting flight delay rates and delay risk levels",
-          "Integrated and cleaned multi-source data including ticketing system data (8,000 daily), historical flight database, weather information, and airport operational data",
-          "Designed three statistical algorithms for delay forecasting based on historical patterns",
-          "Reduced annual data procurement costs by approximately 30% - 35% for the company",
+          "Undergraduate Teaching Assistant for CAS MA121 Calculus for the Life and Social Sciences I",
+          "Helping professors prepare and deliver courses materials for the MA121 Calculus class of 120 students, improving students’ performance and comprehension",
+          "Led five weekly calculus tutorial sessions, explaining mathematical concepts and designing exam review materials",
         ],
       },
     ],
@@ -258,23 +255,21 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
     description: "Independent research in robust machine learning and explainable tree-based prediction systems.",
     itemNodes: [
       {
-        label: "Manifold-Based k-MC",
-        popupTitle: "Manifold-Based k-Means Clustering (k-MC)",
-        summary: 
-          "Research under supervision of Dr. Matthew Neil Moore (Jan 2026 - May 2026)",
+        label: "Flight Delay Prediction",
+        popupTitle: "Flight Delay Prediction with Tree Models",
+        summary:
+          "Research under supervision of Professor Shlomo Ta'asan (Aug 2025 - Oct 2025)",
         details: [
-          "Developed a novel clustering initialization framework, Diffusion-Map Density-Coverage (DMDC), that leverages manifold learning to improve centroid selection in k-means clustering",
-          "Formulated an adaptive coverage objective based on diffusion-space density estimation and greedy optimization, providing a geometry-aware alternative to conventional random initialization methods",
-          "Implemented the full algorithmic pipeline in R, and applied techniques from spectral graph theory, manifold learning, and optimization to construct representative and nonredundant initial centroids that better capture intrinsic data geometry",
-          "Conducted extensive experimental studies on healthcare and behavioral datasets, demonstrating improved cluster quality, stability, and downstream predictive performance, and developed extensions for post-clustering classification and regression using cluster-derived latent variables",
-          "Delivered a 15-minute presentation at the Hudson River Undergraduate Mathematics Conference at Vassar College, titled \"Diffusion-Map Density Coverage Initialization for k-Means Clustering\"",
+          "Developed an end-to-end flight delay prediction pipeline using 150,000+ flight records for Boston Logan International Airport (BOS), benchmarking Decision Tree, Random Forest, AdaBoost, and XGBoost with time-aware cross-validation",
+          "Applied isotonic regression to calibrate predicted probabilities and evaluated model discrimination and prediction reliability, achieving 0.94 ROC-AUC, 0.88 F1-score, and 0.087 Brier score with XGBoost",
+          "Interpreted model predictions using SHAP, identifying wind speed and temporal factors as key predictors to inform operational planning and passenger alerts",
         ],
       },
       {
         label: "Noise-Resistant k-NN",
         popupTitle: "Noise-Resistant k-Nearest Neighbors (k-NN)",
         summary:
-          "Research under supervision of Dr. Matthew Neil Moore (Sep 2025 - Jan 2026)",
+          "Research under supervision of Dr. Matthew N. Moore (Sep 2025 - Jan 2026)",
         details: [
           "Developed a noise-resistant extension of k-nearest neighbors by introducing reliability-weighted neighbor aggregation, reducing the influence of mislabeled and atypical training observations",
           "Designed a Reliability-Weighted All-Neighbors (RWAN) framework that replaces hard majority voting with a soft weighting scheme based on both distance and observation reliability",
@@ -284,15 +279,16 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
         ],
       },
       {
-        label: "Flight Delay Prediction",
-        popupTitle: "Flight Delay Prediction with Tree Models",
-        summary:
-          "Research under supervision of Professor Shlomo Ta'asan (Aug 2025 - Oct 2025)",
+        label: "Manifold-Based k-MC",
+        popupTitle: "Manifold-Based k-Means Clustering (k-MC)",
+        summary: 
+          "Research under supervision of Dr. Matthew N. Moore (Jan 2026 - May 2026)",
         details: [
-          "Proposed a machine learning pipeline for flight delay prediction at Boston Logan Airport (BOS), centered on four tree-based models: Decision Tree, Random Forest, AdaBoost, and XGBoost",
-          "Used scikit-learn to train tree ensembles with time-aware cross-validation, applied isotonic calibration, and evaluated performance with ROC-AUC and Brier score to set decision thresholds",
-          "Found that XGBoost provided strongest discrimination with ROC-AUC of 0.94 and F1-score of 0.88, while maintaining good probability calibration with Brier score of 0.087",
-          "Explained model behavior with SHAP visualization, identifying wind speed and temporal factors as dominant drivers, providing actionable insights for staffing, incident management, and passenger alerts",
+          "Developed a novel clustering initialization framework, Diffusion-Map Density-Coverage (DMDC), that leverages manifold learning to improve centroid selection in k-means clustering",
+          "Formulated an adaptive coverage objective based on diffusion-space density estimation and greedy optimization, providing a geometry-aware alternative to conventional random initialization methods",
+          "Implemented the full algorithmic pipeline in R, and applied techniques from spectral graph theory, manifold learning, and optimization to construct representative and nonredundant initial centroids that better capture intrinsic data geometry",
+          "Conducted extensive experimental studies on healthcare and behavioral datasets, demonstrating improved cluster quality, stability, and downstream predictive performance, and developed extensions for post-clustering classification and regression using cluster-derived latent variables",
+          "Delivered a 15-minute presentation at the Hudson River Undergraduate Mathematics Conference at Vassar College, titled \"Diffusion-Map Density Coverage Initialization for k-Means Clustering\"",
         ],
       },
     ],
@@ -334,8 +330,17 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
     description: "Course and personal projects in machine learning, recommendation systems, and interactive applications.",
     itemNodes: [
       {
+        label: "Travel Agent Engine",
+        summary: "December 2025",
+        details: [
+          "Developed a travel recommendation engine by preprocessing user travel histories and destination attributes to construct personalized preference datasets",
+          "Implemented seven machine learning models and a stacking ensemble with a linear regression meta-learner to generate personalized destination recommendations",
+          "Designed an interaction layer to assist users in filtering preferred destinations post-recommendation",
+        ],
+      },
+      {
         label: "Personal Website",
-        summary: "",
+        summary: "March 2026",
         details: [
           "Developed and deployed a personal portfolio website using Next.js, React, TypeScript, and Tailwind CSS, with componentized sections for education, experience, research, and projects",
           "Designed an interactive latent-space style 3D scene and node navigation to let visitors explore profile content, with smooth motion transitions and responsive interaction behavior",
@@ -343,14 +348,15 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
         ],
       },
       {
-        label: "Travel Agent Engine",
-        summary: "",
+        label: "LET'S GO",
+        popupTitle: "LET’S GO: A Travel Analytics Journal App",
+        summary: "June 2026",
         details: [
-          "Built a parser to expand travel history strings into per (user, destination) rating rows, merged with destination attributes for data preprocessing",
-          "Implemented seven base classifiers (k-NN, Decision Tree, Random Forest, SVM, KMC, LightGBM, XGBoost) and combined them via stacking with a MLR meta-learner for optimal model weighting",
-          "Designed an interaction layer to assist users in filtering preferred destinations post-recommendation",
+          "Developed and deployed a full-stack travel analytics application using Next.js, TypeScript, and PostgreSQL, designing a relational database schema to manage trips, hotels, restaurants, and collaborative records",
+          "Engineered an interactive KPI dashboard using SQL-based data aggregation to track unique destinations, hotel stays, and spending across 10 currencies through standardized data processing",
+          "Implemented geospatial visualizations using Leaflet and Mapbox, integrating PostgreSQL row-level security, collaborative sharing, and bilingual English/Chinese support",
         ],
-      },
+      }
     ],
   },
 };
@@ -471,7 +477,7 @@ export default function LatentSpaceShell() {
       ? parseResearchSupervision(selectedItem.summary)
       : null;
 
-  const clusterSpreadPct = (clusterSpread - 0.35) / (2.4 - 0.35);
+  const clusterSpreadPct = (clusterSpread - 0.5) / (2.4 - 0.5);
   // Thumb position 5%–95% so it stays inside track (avoids overflow on mobile)
   const thumbLeftPct = 5 + clusterSpreadPct * 90;
 
@@ -608,11 +614,11 @@ export default function LatentSpaceShell() {
 
         {/* Cluster size slider — mobile: horizontal bottom center; desktop: vertical bottom right */}
         <div className="md:hidden absolute left-1/2 -translate-x-1/2 bottom-6 z-10 pointer-events-auto">
-          <div className="flex flex-row items-center gap-2 rounded-md border border-white/25 bg-black/40 px-2.5 py-1.5 shadow-lg backdrop-blur-md">
+          <div className="flex flex-row items-center gap-2 rounded-md border border-white/25 bg-black/40 px-2.5 pt-1.5 pb-2.5 shadow-lg backdrop-blur-md">
             <span className="text-[8px] font-semibold uppercase tracking-[0.1em] text-white/55 whitespace-nowrap">
               Size
             </span>
-            <div className="relative flex h-6 w-28 items-center">
+            <div className="relative flex h-6 w-24 items-center">
               <div className="pointer-events-none absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-white/12" />
               <div
                 className="pointer-events-none absolute left-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#7dc8ff]/70"
@@ -620,7 +626,7 @@ export default function LatentSpaceShell() {
               />
               <input
                 type="range"
-                min={0.35}
+                min={0.5}
                 max={2.4}
                 step={0.02}
                 value={clusterSpread}
@@ -637,13 +643,13 @@ export default function LatentSpaceShell() {
           </div>
         </div>
         <div className="hidden md:block absolute bottom-8 right-8 z-10 pointer-events-auto">
-          <div className="flex flex-col items-center gap-1 rounded-lg border-2 border-white/30 bg-black/40 px-2 py-2 shadow-lg backdrop-blur-md">
+          <div className="flex flex-col items-center gap-1 rounded-lg border-2 border-white/30 bg-black/40 px-2 pt-2 pb-4 shadow-lg backdrop-blur-md">
             <span className="flex flex-col items-center text-[9px] font-semibold uppercase tracking-[0.15em] text-white/55">
               <span>Cluster</span>
               <span>Size</span>
             </span>
             <span className="text-[10px] tabular-nums text-white/80">{clusterSpread.toFixed(2)}×</span>
-            <div className="relative flex h-52 w-8 items-center justify-center">
+            <div className="relative flex h-44 w-8 items-center justify-center">
               <div className="pointer-events-none absolute inset-y-0 left-1/2 w-2 -translate-x-1/2 rounded-full bg-white/12" />
               <div
                 className="pointer-events-none absolute bottom-0 left-1/2 w-2 -translate-x-1/2 rounded-full bg-[#7dc8ff]/70"
@@ -651,13 +657,13 @@ export default function LatentSpaceShell() {
               />
               <input
                 type="range"
-                min={0.35}
+                min={0.5}
                 max={2.4}
                 step={0.02}
                 value={clusterSpread}
                 onChange={(e) => setClusterSpread(Number(e.target.value))}
                 aria-label="Cluster size"
-                className="absolute left-1/2 top-1/2 z-10 h-8 w-52 -translate-x-1/2 -translate-y-1/2 -rotate-90 cursor-pointer opacity-0"
+                className="absolute left-1/2 top-1/2 z-10 h-8 w-44 -translate-x-1/2 -translate-y-1/2 -rotate-90 cursor-pointer opacity-0"
               />
               <div
                 className="pointer-events-none absolute left-1/2 z-[5] h-2.5 w-2.5 -translate-x-1/2 translate-y-1/2 rounded-md border-2 border-white/90 bg-[#121212] shadow-md"
@@ -689,11 +695,6 @@ export default function LatentSpaceShell() {
                 <h1 className="mt-2 text-xl md:text-2xl font-semibold text-white/95">{activeContent.title}</h1>
                 {activeContent.tagline ? <p className="mt-1 text-sm text-white/65">{activeContent.tagline}</p> : null}
               </div>
-              <div className="hidden sm:block">
-                <div className="text-xs text-white/55">
-                  Drag your mouse · Click nodes
-                </div>
-              </div>
             </div>
 
             {hasSelectedCluster ? (
@@ -721,28 +722,9 @@ export default function LatentSpaceShell() {
               </div>
             ) : null}
 
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={`${activeCluster}-${selectedItemIndex ?? "none"}`}
-                className="mt-4"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 6 }}
-                transition={{ duration: 0.2 }}
-              >
-                {!hasSelectedCluster || selectedItemIndex === null ? (
-                  <p className="text-sm leading-relaxed text-white/75">
-                    Please select a record node above to open details.
-                  </p>
-                ) : null}
-
-                {hasSelectedCluster && selectedItemIndex !== null ? (
-                  <p className="text-sm leading-relaxed text-white/75">
-                    A pop-up window is open with detailed information.
-                  </p>
-                ) : null}
-              </motion.div>
-            </AnimatePresence>
+            <p className="mt-4 text-sm leading-relaxed text-white/75">
+              please select a record node above to open details
+            </p>
           </motion.div>
         </div>
         ) : null}
@@ -1057,7 +1039,7 @@ export default function LatentSpaceShell() {
                 ) : (
                   <>
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className={`flex flex-wrap items-center ${showBostonLogo || showBlockfishLogo ? "gap-5" : "gap-3"}`}>
                     <div className={`flex items-center min-w-0 ${showNorthwesternLogo ? "gap-4" : ""}`}>
                       <h2 className="text-[19px] md:text-[22px] font-semibold shrink-0" style={{ color: activeClusterColor }}>
                         {activeCluster === "projects" && selectedItem?.label === "Travel Agent Engine"
@@ -1138,7 +1120,7 @@ export default function LatentSpaceShell() {
                     </>
                   ) : activeCluster === "education" && selectedItem?.label === "Boston University" ? (
                     <>
-                      <strong>Bachelor of Arts in Applied Mathematics with Honors and Minor in Computer Science</strong>
+                      <strong>Bachelor of Arts in Applied Mathematics with Honors</strong> and Minor in Computer Science
                       <br />
                       {"Jan 2023 - May 2026"}
                     </>
@@ -1158,10 +1140,9 @@ export default function LatentSpaceShell() {
                     </>
                   ) : researchSupervision ? (
                     <>
-                      <strong>Research under supervision of {researchSupervision.supervisor}</strong>
-                      {" ("}
+                      <strong>Advisor: {researchSupervision.supervisor}</strong>
+                      <br />
                       {researchSupervision.dates}
-                      {")"}
                     </>
                   ) : (
                     activeContent.itemNodes[selectedItemIndex].summary
@@ -1324,6 +1305,19 @@ export default function LatentSpaceShell() {
                   <div className="mt-5">
                     <a
                       href="https://zhenglin.netlify.app/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-[15px] font-semibold tracking-wide text-white/95 hover:bg-white/15"
+                    >
+                      View in Detail
+                    </a>
+                  </div>
+                ) : null}
+
+                {activeCluster === "projects" && selectedItem?.label === "LET'S GO" ? (
+                  <div className="mt-5">
+                    <a
+                      href="https://letsgo-journal.vercel.app/"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-[15px] font-semibold tracking-wide text-white/95 hover:bg-white/15"

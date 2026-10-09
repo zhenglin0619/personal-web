@@ -238,7 +238,7 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
     } satisfies Record<ClusterId, THREE.Vector3>;
   }, [eduCenter, expCenter, resCenter, projectsCenter, intCenter]);
 
-  const m = Math.min(2.4, Math.max(0.35, clusterSpreadMultiplier));
+  const m = Math.min(2.4, Math.max(0.5, clusterSpreadMultiplier));
 
   const bgGeometry = useMemo(() => {
     return makeClusterGeometry(1337, [0, 0.9, 0], 1600, 10.5 * m, false);
