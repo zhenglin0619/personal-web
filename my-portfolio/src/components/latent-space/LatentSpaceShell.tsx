@@ -143,10 +143,10 @@ const PAINTING_IMAGES = [
 const BRIEF_INTRO = (
   <>
     <p className="mb-4">
-      Hi, I'm Zhenglin Wang, a graduate student in the Machine Learning and Data Science (MLDS) program at Northwestern University. I earned my Bachelor's Degree in Applied Mathematics with Honors and minored in Computer Science from Boston University. Building on that foundation, I explore machine learning, statistical analysis, and database systems through coursework and hands-on projects, using Python, R, and SQL to turn data into practical insights.
+      Hi, I&apos;m Zhenglin Wang, a graduate student in the Machine Learning and Data Science (MLDS) program at Northwestern University. I earned my Bachelor&apos;s Degree in Applied Mathematics with Honors and minored in Computer Science from Boston University. Building on that foundation, I explore machine learning, statistical analysis, and database systems through coursework and hands-on projects, using Python, R, and SQL to turn data into practical insights.
     </p>
     <p>
-      Outside of work and studies, I enjoy traveling around the world, watching movies, and listening to music, and I'm also a big fan of Marvel Studios. If you have any questions or just want to chat, don&apos;t hesitate to reach out at zhenglin0619@gmail.com!
+      Outside of work and studies, I enjoy traveling around the world, watching movies, and listening to music, and I&apos;m also a big fan of Marvel Studios. If you have any questions or just want to chat, don&apos;t hesitate to reach out at zhenglin0619@gmail.com!
     </p>
   </>
 );
@@ -166,36 +166,84 @@ const DEFAULT_PALETTE: Palette = {
   secondaryDim: "#007e2a",
 };
 
+/** Logos that can appear next to a popup title. `gap` is the space between title and logo. */
+const LOGOS = {
+  northwestern: {
+    src: "/northwestern-mccormick-logo.png",
+    alt: "Northwestern University McCormick School of Engineering logo",
+    width: 200,
+    height: 48,
+    className: "h-11 w-auto shrink-0 rounded-sm border border-white/30 bg-white px-0.5",
+    gap: "gap-4",
+  },
+  bostonUniversity: {
+    src: "/boston-university-logo.png",
+    alt: "Boston University logo",
+    width: 280,
+    height: 84,
+    className: "h-14 w-auto rounded-sm border-2 border-white/30",
+    gap: "gap-5",
+  },
+  buMathStats: {
+    src: "/bu-math-stats.png",
+    alt: "BU Arts & Sciences Mathematics & Statistics logo",
+    width: 280,
+    height: 84,
+    className: "h-14 w-auto rounded-sm border-2 border-white/30",
+    gap: "gap-5",
+  },
+  blockfish: {
+    src: "/blockfish-logo.png",
+    alt: "Blockfish logo",
+    width: 72,
+    height: 72,
+    className: "h-12 w-auto rounded-sm border-2 border-white/30",
+    gap: "gap-5",
+  },
+  wangyi: {
+    src: "/wangyi-logo-new.png",
+    alt: "Wangyi Air Tickets logo",
+    width: 72,
+    height: 72,
+    className: "h-12 w-auto rounded-sm border-2 border-white/30",
+    gap: "gap-3",
+  },
+} as const;
+
 type ClusterContent = {
   title: string;
-  tagline: string;
-  description: string;
-  details?: string[];
+  /** Put subtitle on the left and summary on the right of one row (resume style). */
+  splitSubtitleRow?: boolean;
   itemNodes?: Array<{
+    /** Name shown on the node. */
     label: string;
-    summary: string;
+    /** Popup heading; falls back to label. */
     popupTitle?: string;
+    /** Logo shown next to the popup heading (a key of LOGOS). */
+    logo?: keyof typeof LOGOS;
+    /** Bold line under the heading (degree, advisor, ...). */
+    subtitle?: string;
+    /** Plain text continuing the subtitle line. */
+    subtitleNote?: string;
+    /** Line under the subtitle (dates, location). */
+    summary?: string;
+    /** Bullet points. */
     details?: string[];
+    /** Opens in a new tab from a "View in Detail" button. */
+    detailUrl?: string;
   }>;
 };
-
-function parseResearchSupervision(summary: string): { supervisor: string; dates: string } | null {
-  const match = summary.match(/^Research under supervision of (.+) \((.+)\)$/);
-  if (!match) return null;
-  return { supervisor: match[1], dates: match[2] };
-}
 
 const clusterContent: Record<ClusterId, ClusterContent> = {
   education: {
     title: "Education",
-    tagline: "",
-    description:
-      "Boston University and Northwestern University — academic background in applied mathematics and computer science.",
     itemNodes: [
       {
         label: "Boston University",
-        summary:
-          "Bachelor of Arts in Applied Mathematics with Honors · Minor in Computer Science (Jan 2023 - May 2026)",
+        logo: "bostonUniversity",
+        subtitle: "Bachelor of Arts in Applied Mathematics with Honors",
+        subtitleNote: " and Minor in Computer Science",
+        summary: "Jan 2023 - May 2026",
         details: [
           "GPA: 3.93/4.00 | Major GPA: 4.00/4.00",
           "Honors: Magna Cum Laude",
@@ -204,72 +252,88 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
       },
       {
         label: "Northwestern University",
-        summary:
-          "Master of Science in Machine Learning and Data Science (Sep 2026 - Dec 2027)",
+        logo: "northwestern",
+        subtitle: "Master of Science in Machine Learning and Data Science",
+        summary: "Sep 2026 - Dec 2027",
         details: [
-          "GPA: pending",
-          "Coursework: Machine Learning, Deep Learning, Data Engineering, Data Mining, Databases and Information Retrieval, Generative AI, Cloud Engineering, Analytics for Big Data, Text Analytics, Data Warehousing and Visualization",
+          "GPA: 4.00/4.00",
+          "Coursework: Machine Learning, Deep Learning, Data Engineering, Data Mining, Databases and Information Retrieval, Generative AI, Cloud Engineering, Analytics for Big Data, Natural Language Processing (NLP), Data Warehousing and Visualization",
         ],
       },
     ],
   },
   experience: {
     title: "Experiences",
-    tagline: "",
-    description: "Professional experience across teaching support, analytics, and aviation data systems.",
+    splitSubtitleRow: true,
     itemNodes: [
       {
-        label: "Data Analyst, Wangyi",
-        summary: "Data Analyst Intern at Chongqing Wangyi Air Tickets Services Co. (July 2024 - Sep 2024) · Chongqing, China",
+        label: "Data Analyst Intern, Wangyi",
+        logo: "wangyi",
+        popupTitle: "Wangyi Air Tickets Services Co., Ltd.",
+        subtitle: "Data Analyst Intern",
+        summary: "July 2024 - Sep 2024 · Chongqing, China",
         details: [
-          "Integrated and cleaned multi-source data, including approximately 8,000 daily ticketing transactions, historical flight records, weather conditions, and airport operational data to support downstream statistical analysis",
-          "Built statistical forecasting algorithms by analyzing historical flight patterns, contributing to the development of an internal decision-support website for estimating flight delay probabilities and risk levels",
-          "Contributed to an internal analytics platform that reduced approximately 30% – 35% monthly data procurement costs",
+          "Developed a reusable Python ETL pipeline integrating 5 data sources covering ticketing, flight history, weather, calendar events, and airport operations, reducing manual data preparation time by 70%",
+          "Benchmarked 3 flight-delay probability estimation methods using the Brier score to evaluate predictions from historical and operational data, supporting insurance recommendations for 5,000–8,000 daily tickets",
+          "Replaced externally purchased flight-delay estimates with predictions generated by in-house models, reducing monthly third-party data procurement costs by 30%–35%",
         ],
       },
       {
-        label: "Data Analyst, Blockfish",
-        summary: "Data Analyst Intern at Blockfish (June 2025 - Aug 2025) · San Jose, CA",
+        label: "Data Analyst Intern, Blockfish",
+        logo: "blockfish",
+        popupTitle: "Blockfish",
+        subtitle: "Data Analyst Intern",
+        summary: "June 2025 - Aug 2025 · San Jose, CA",
         details: [
-          "Designed core SQL queries to support a dashboard monitoring system, collaborating with front-end engineers to visualize GPU rental activity, resource utilization, and operational performance metrics",
-          "Established an SSH remote connection to GPU nodes to monitor the real-time operational status of the MetaY GPU computing platform, including temperature, power consumption, and load rate",
-          "Collaborated with cross-functional engineering teams in Agile sprints, contributing to feature development, backlog management, and task prioritization for the GPU platform",
+          "Built a PostgreSQL database integrating GPU rental, device, user, and session data and automated KPI reporting with multi-table SQL queries, reducing manual reporting time by 45%",
+          "Identified workload imbalances and idle capacity by analyzing utilization, temperature, and power metrics across 24 GPUs on 3 servers, informing scheduling adjustments that improved average GPU utilization by 9 percentage points",
+          "Reduced metric reconciliation time by 20% through collaboration with engineers to standardize operational KPIs and implement SQL-based validation checks for cross-table data consistency",
           "Reviewed cutting-edge LLM research papers, attended Web 3.0 and AI industry networking events to promote products, and assisted in competitive research",
         ],
       },
       {
-        label: "Teaching Assistant",
-        summary:
-          "Department of Mathematics & Statistics at Boston University (Sep 2025 - Dec 2025) · Boston, MA",
+        label: "Teaching Assistant, BU",
+        logo: "buMathStats",
+        popupTitle: "Boston University",
+        subtitle: "Teaching Assistant",
+        summary: "Sep 2025 - Dec 2025 · Boston, MA",
         details: [
-          "Undergraduate Teaching Assistant for CAS MA121 Calculus for the Life and Social Sciences I",
-          "Helping professors prepare and deliver courses materials for the MA121 Calculus class of 120 students, improving students’ performance and comprehension",
-          "Led five weekly calculus tutorial sessions, explaining mathematical concepts and designing exam review materials",
+          "Supported CAS MA121 Calculus for the Life and Social Sciences I, a 120-student course in the Department of Mathematics & Statistics",
+          "Led five 50-minute discussion sections each week, working through calculus concepts with students and designing exam review materials",
+          "Helped professors prepare and deliver course materials, reinforcing key concepts to support students’ understanding and exam performance",
+        ],
+      },
+      {
+        label: "Data Science Practicum, Calamos",
+        popupTitle: "Calamos Investment",
+        subtitle: "Data Science Practicum",
+        summary: "Sep 2026 - Present · Naperville, IL",
+        details: [
+          "Applied k-means clustering to client, investment, and sales engagement data across 8 Databricks tables, segmenting 22,561 advisor teams into three peer groups for targeted sales outreach",
+          "Modeled purchase propensity and net-outflow risk with logistic regression, assessing 57 AI-derived conversation features through out-of-time validation to prioritize accounts for sales and retention review",
         ],
       },
     ],
   },
   research: {
     title: "Researches",
-    tagline: "",
-    description: "Independent research in robust machine learning and explainable tree-based prediction systems.",
     itemNodes: [
       {
         label: "Flight Delay Prediction",
         popupTitle: "Flight Delay Prediction with Tree Models",
-        summary:
-          "Research under supervision of Professor Shlomo Ta'asan (Aug 2025 - Oct 2025)",
+        subtitle: "Advisor: Professor Shlomo Ta'asan",
+        summary: "Aug 2025 - Oct 2025",
         details: [
-          "Developed an end-to-end flight delay prediction pipeline using 150,000+ flight records for Boston Logan International Airport (BOS), benchmarking Decision Tree, Random Forest, AdaBoost, and XGBoost with time-aware cross-validation",
+          "Built a Python machine learning pipeline using 150,000+ flight records from Boston Logan International Airport, engineering temporal and weather features and benchmarking tree-based models with time-aware cross-validation",
           "Applied isotonic regression to calibrate predicted probabilities and evaluated model discrimination and prediction reliability, achieving 0.94 ROC-AUC, 0.88 F1-score, and 0.087 Brier score with XGBoost",
-          "Interpreted model predictions using SHAP, identifying wind speed and temporal factors as key predictors to inform operational planning and passenger alerts",
+          "Interpreted XGBoost predictions using SHAP values to quantify feature contributions, identifying wind speed and departure time as key predictors of flight-delay risk",
         ],
       },
       {
         label: "Noise-Resistant k-NN",
         popupTitle: "Noise-Resistant k-Nearest Neighbors (k-NN)",
-        summary:
-          "Research under supervision of Dr. Matthew N. Moore (Sep 2025 - Jan 2026)",
+        subtitle: "Advisor: Dr. Matthew N. Moore",
+        summary: "Sep 2025 - Jan 2026",
         details: [
           "Developed a noise-resistant extension of k-nearest neighbors by introducing reliability-weighted neighbor aggregation, reducing the influence of mislabeled and atypical training observations",
           "Designed a Reliability-Weighted All-Neighbors (RWAN) framework that replaces hard majority voting with a soft weighting scheme based on both distance and observation reliability",
@@ -281,8 +345,8 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
       {
         label: "Manifold-Based k-MC",
         popupTitle: "Manifold-Based k-Means Clustering (k-MC)",
-        summary: 
-          "Research under supervision of Dr. Matthew N. Moore (Jan 2026 - May 2026)",
+        subtitle: "Advisor: Dr. Matthew N. Moore",
+        summary: "Jan 2026 - May 2026",
         details: [
           "Developed a novel clustering initialization framework, Diffusion-Map Density-Coverage (DMDC), that leverages manifold learning to improve centroid selection in k-means clustering",
           "Formulated an adaptive coverage objective based on diffusion-space density estimation and greedy optimization, providing a geometry-aware alternative to conventional random initialization methods",
@@ -295,68 +359,56 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
   },
   interests: {
     title: "Interests",
-    tagline: "",
-    description: "Hobbies and activities outside of work and studies.",
     itemNodes: [
       {
         label: "Movies",
-        summary: "Pending",
-        details: [
-        ],
       },
       {
         label: "Music",
-        summary: "Pending",
-        details: [
-        ],
       },
       {
         label: "Painting",
-        summary: "Pending",
-        details: [
-        ],
       },
       {
         label: "Piano",
-        summary: "Pending",
-        details: [
-        ],
       },
     ],
   },
   projects: {
     title: "Projects",
-    tagline: "",
-    description: "Course and personal projects in machine learning, recommendation systems, and interactive applications.",
     itemNodes: [
       {
-        label: "Travel Agent Engine",
-        summary: "December 2025",
-        details: [
-          "Developed a travel recommendation engine by preprocessing user travel histories and destination attributes to construct personalized preference datasets",
-          "Implemented seven machine learning models and a stacking ensemble with a linear regression meta-learner to generate personalized destination recommendations",
-          "Designed an interaction layer to assist users in filtering preferred destinations post-recommendation",
-        ],
-      },
-      {
         label: "Personal Website",
+        detailUrl: "https://github.com/zhenglin0619/personal-web",
         summary: "March 2026",
         details: [
-          "Developed and deployed a personal portfolio website using Next.js, React, TypeScript, and Tailwind CSS, with componentized sections for education, experience, research, and projects",
-          "Designed an interactive latent-space style 3D scene and node navigation to let visitors explore profile content, with smooth motion transitions and responsive interaction behavior",
-          "Engineered reusable detail modals and dynamic content rendering logic so each record can present specific titles, descriptions, logos, and external links without duplicating UI code",
+          "Built and deployed a portfolio website on Netlify with Next.js, React, TypeScript, and Tailwind CSS, organizing education, experience, research, and projects into explorable sections",
+          "Designed an interactive 3D latent-space scene with React Three Fiber and Framer Motion, where visitors explore content through clustered nodes on both desktop and mobile",
+          "Engineered data-driven popups powered by a single typed content config that defines each entry’s title, dates, logo, and links, so new entries need no UI changes",
         ],
       },
       {
         label: "LET'S GO",
+        detailUrl: "https://github.com/zhenglin0619/letsgo",
         popupTitle: "LET’S GO: A Travel Analytics Journal App",
-        summary: "June 2026",
+        summary: "June 2026 - Aug 2026",
         details: [
-          "Developed and deployed a full-stack travel analytics application using Next.js, TypeScript, and PostgreSQL, designing a relational database schema to manage trips, hotels, restaurants, and collaborative records",
-          "Engineered an interactive KPI dashboard using SQL-based data aggregation to track unique destinations, hotel stays, and spending across 10 currencies through standardized data processing",
-          "Implemented geospatial visualizations using Leaflet and Mapbox, integrating PostgreSQL row-level security, collaborative sharing, and bilingual English/Chinese support",
+          "Designed a PostgreSQL relational schema in Supabase with one-to-many relationships across trips, hotels, restaurants, and collaborator records to support structured storage and multi-table queries",
+          "Aggregated trip, hotel, and restaurant data using SQL to calculate destination counts, hotel stays, and spending metrics across 10 currencies for interactive dashboards",
+          "Enforced access restrictions on trip, hotel, and restaurant records using Supabase row-level security (RLS) policies based on ownership and collaborator permissions",
+          "Implemented interactive maps using Leaflet and Mapbox to visualize travel patterns across destinations and link individual trip locations to associated hotel and restaurant records",
         ],
-      }
+      },
+      {
+        label: "Chicago Air Quality Analytics",
+        detailUrl: "https://github.com/zhenglin0619/chicago-air-quality-analysis",
+        summary: "Nov 2026 - Dec 2026",
+        details: [
+          "Analyzed 10,777 hourly PM2.5 measurements across five stations and found that, among fully observed pollution episodes, those lasting at least six hours accounted for 66.3% of elevated station-hours",
+          "Quantified uncertainty in station-level PM2.5 differences using 10,000 moving-block bootstrap resamples and identified a ranking reversal in a separate sensitivity analysis restricted to 71 fully observed dates",
+          "Measured cross-station pollution synchrony using site-specific 90th-percentile thresholds, finding simultaneous exceedances at all five stations in 26.3% of fully observed hours with at least one exceedance",
+        ],
+      },
     ],
   },
 };
@@ -438,11 +490,12 @@ export default function LatentSpaceShell() {
     };
   }, []);
 
-  // Pause audio when switching to another artist in the Music carousel
-  useEffect(() => {
+  // Pause audio whenever the Music carousel switches to another artist
+  const changeMusicIndex = (update: (index: number) => number) => {
     setPlayingMusicIndex(null);
     musicAudioRef.current?.pause();
-  }, [musicIndex]);
+    setMusicIndex(update);
+  };
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -462,20 +515,7 @@ export default function LatentSpaceShell() {
     : "--:--:--";
 
   const selectedItem = selectedItemIndex !== null ? activeContent.itemNodes?.[selectedItemIndex] : null;
-  const showBostonLogo =
-    !!selectedItem &&
-    ((activeCluster === "education" && selectedItem.label === "Boston University") ||
-      (activeCluster === "experience" && selectedItem.label === "Teaching Assistant"));
-  const showNorthwesternLogo =
-    !!selectedItem && activeCluster === "education" && selectedItem.label === "Northwestern University";
-  const showBlockfishLogo =
-    !!selectedItem && activeCluster === "experience" && selectedItem.label.includes("Blockfish");
-  const showWangyiLogo =
-    !!selectedItem && activeCluster === "experience" && selectedItem.label.includes("Wangyi");
-  const researchSupervision =
-    activeCluster === "research" && selectedItem?.summary
-      ? parseResearchSupervision(selectedItem.summary)
-      : null;
+  const selectedLogo = selectedItem?.logo ? LOGOS[selectedItem.logo] : null;
 
   const clusterSpreadPct = (clusterSpread - 0.5) / (2.4 - 0.5);
   // Thumb position 5%–95% so it stays inside track (avoids overflow on mobile)
@@ -693,7 +733,6 @@ export default function LatentSpaceShell() {
                   CLUSTER
                 </div>
                 <h1 className="mt-2 text-xl md:text-2xl font-semibold text-white/95">{activeContent.title}</h1>
-                {activeContent.tagline ? <p className="mt-1 text-sm text-white/65">{activeContent.tagline}</p> : null}
               </div>
             </div>
 
@@ -842,7 +881,7 @@ export default function LatentSpaceShell() {
                       </h2>
                       <button
                         type="button"
-                        onClick={() => { setMusicIndex(0); setSelectedItemIndex(null); }}
+                        onClick={() => { changeMusicIndex(() => 0); setSelectedItemIndex(null); }}
                         className="rounded-md border-2 border-white/35 px-4 py-2 text-sm font-semibold tracking-wide text-white/90 hover:bg-white/15 shrink-0"
                       >
                         Close
@@ -851,7 +890,7 @@ export default function LatentSpaceShell() {
                     <div className="relative flex items-center justify-center gap-1.5 md:gap-2 min-h-0 py-4 md:min-h-[40vh] md:py-8">
                       <button
                         type="button"
-                        onClick={() => setMusicIndex((i) => (i === 0 ? MUSIC_ARTISTS.length - 1 : i - 1))}
+                        onClick={() => changeMusicIndex((i) => (i === 0 ? MUSIC_ARTISTS.length - 1 : i - 1))}
                         className="flex h-9 w-9 md:h-10 md:w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/40 bg-black/50 text-white/95 hover:bg-white/20 transition-colors"
                         aria-label="Previous artist"
                       >
@@ -917,7 +956,7 @@ export default function LatentSpaceShell() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => setMusicIndex((i) => (i === MUSIC_ARTISTS.length - 1 ? 0 : i + 1))}
+                        onClick={() => changeMusicIndex((i) => (i === MUSIC_ARTISTS.length - 1 ? 0 : i + 1))}
                         className="flex h-9 w-9 md:h-10 md:w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/40 bg-black/50 text-white/95 hover:bg-white/20 transition-colors"
                         aria-label="Next artist"
                       >
@@ -930,7 +969,7 @@ export default function LatentSpaceShell() {
                     <div className="mt-6 sm:hidden flex justify-center">
                       <button
                         type="button"
-                        onClick={() => { setMusicIndex(0); setSelectedItemIndex(null); }}
+                        onClick={() => { changeMusicIndex(() => 0); setSelectedItemIndex(null); }}
                         className="w-fit rounded border border-white/35 px-3 py-2 text-xs font-semibold tracking-wide text-white/90 hover:bg-white/15"
                       >
                         Close
@@ -1039,65 +1078,17 @@ export default function LatentSpaceShell() {
                 ) : (
                   <>
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                  <div className={`flex flex-wrap items-center ${showBostonLogo || showBlockfishLogo ? "gap-5" : "gap-3"}`}>
-                    <div className={`flex items-center min-w-0 ${showNorthwesternLogo ? "gap-4" : ""}`}>
-                      <h2 className="text-[19px] md:text-[22px] font-semibold shrink-0" style={{ color: activeClusterColor }}>
-                        {activeCluster === "projects" && selectedItem?.label === "Travel Agent Engine"
-                          ? "Travel Agent Engine with Recommender System"
-                          : selectedItem?.popupTitle
-                            ? selectedItem.popupTitle
-                            : activeCluster === "experience" && selectedItem?.label === "Data Analyst, Blockfish"
-                              ? "Data Analyst Intern at Blockfish"
-                            : activeCluster === "experience" && selectedItem?.label === "Data Analyst, Wangyi"
-                              ? "Data Analyst Intern at Wangyi Air Tickets"
-                            : activeContent.itemNodes[selectedItemIndex].label}
-                      </h2>
-                      {showNorthwesternLogo ? (
-                        <Image
-                          src="/northwestern-mccormick-logo.png"
-                          alt="Northwestern University McCormick School of Engineering logo"
-                          width={200}
-                          height={48}
-                          className="h-11 w-auto shrink-0 rounded-sm border border-white/30 bg-white px-0.5"
-                          priority
-                        />
-                      ) : null}
-                    </div>
-                    {showBostonLogo ? (
+                  <div className={`flex flex-wrap items-center ${selectedLogo?.gap ?? "gap-3"}`}>
+                    <h2 className="text-[19px] md:text-[22px] font-semibold shrink-0" style={{ color: activeClusterColor }}>
+                      {selectedItem?.popupTitle ?? selectedItem?.label}
+                    </h2>
+                    {selectedLogo ? (
                       <Image
-                        src={
-                          activeCluster === "experience" && selectedItem?.label === "Teaching Assistant"
-                            ? "/bu-math-stats.png"
-                            : "/boston-university-logo.png"
-                        }
-                        alt={
-                          activeCluster === "experience" && selectedItem?.label === "Teaching Assistant"
-                            ? "BU Arts & Sciences Mathematics & Statistics logo"
-                            : "Boston University logo"
-                        }
-                        width={280}
-                        height={84}
-                        className="h-14 w-auto rounded-sm border-2 border-white/30"
-                        priority
-                      />
-                    ) : null}
-                    {showBlockfishLogo ? (
-                      <Image
-                        src="/blockfish-logo.png"
-                        alt="Blockfish logo"
-                        width={72}
-                        height={72}
-                        className="h-12 w-auto rounded-sm border-2 border-white/30"
-                        priority
-                      />
-                    ) : null}
-                    {showWangyiLogo ? (
-                      <Image
-                        src="/wangyi-logo-new.png"
-                        alt="Wangyi Air Tickets logo"
-                        width={72}
-                        height={72}
-                        className="h-12 w-auto rounded-sm border-2 border-white/30"
+                        src={selectedLogo.src}
+                        alt={selectedLogo.alt}
+                        width={selectedLogo.width}
+                        height={selectedLogo.height}
+                        className={selectedLogo.className}
                         priority
                       />
                     ) : null}
@@ -1111,43 +1102,26 @@ export default function LatentSpaceShell() {
                   </button>
                 </div>
 
-                <p className="mt-4 text-[15px] leading-relaxed text-white/90">
-                  {activeCluster === "education" && selectedItem?.label === "Northwestern University" ? (
-                    <>
-                      <strong>Master of Science in Machine Learning and Data Science</strong>
-                      <br />
-                      {"Sep 2026 - Dec 2027"}
-                    </>
-                  ) : activeCluster === "education" && selectedItem?.label === "Boston University" ? (
-                    <>
-                      <strong>Bachelor of Arts in Applied Mathematics with Honors</strong> and Minor in Computer Science
-                      <br />
-                      {"Jan 2023 - May 2026"}
-                    </>
-                  ) : activeCluster === "experience" &&
-                    selectedItem?.label === "Teaching Assistant" ? (
-                    <>
-                      {"Sep 2025 - Dec 2025 · Boston, MA"}
-                    </>
-                  ) : activeCluster === "experience" && selectedItem?.label === "Data Analyst, Blockfish" ? (
-                    <>
-                      {"June 2025 - Aug 2025 · San Jose, CA"}
-                    </>
-                  ) : activeCluster === "experience" &&
-                    selectedItem?.label === "Data Analyst, Wangyi" ? (
-                    <>
-                      {"July 2024 - Sep 2024 · Chongqing, China"}
-                    </>
-                  ) : researchSupervision ? (
-                    <>
-                      <strong>Advisor: {researchSupervision.supervisor}</strong>
-                      <br />
-                      {researchSupervision.dates}
-                    </>
-                  ) : (
-                    activeContent.itemNodes[selectedItemIndex].summary
-                  )}
-                </p>
+                {activeContent.splitSubtitleRow ? (
+                  <div className="mt-4 flex flex-col gap-1 text-[15px] leading-relaxed text-white/90 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                    <p>
+                      <strong>{selectedItem?.subtitle}</strong>
+                      {selectedItem?.subtitleNote}
+                    </p>
+                    <p className="text-white/75 sm:text-right sm:shrink-0">{selectedItem?.summary}</p>
+                  </div>
+                ) : (
+                  <p className="mt-4 text-[15px] leading-relaxed text-white/90">
+                    {selectedItem?.subtitle ? (
+                      <>
+                        <strong>{selectedItem.subtitle}</strong>
+                        {selectedItem.subtitleNote}
+                        {selectedItem.summary ? <br /> : null}
+                      </>
+                    ) : null}
+                    {selectedItem?.summary}
+                  </p>
+                )}
 
                 {activeContent.itemNodes[selectedItemIndex].details ? (
                   <ul className="mt-4 space-y-2 text-[15px] leading-relaxed text-white/90 list-disc list-inside">
@@ -1286,38 +1260,10 @@ export default function LatentSpaceShell() {
                   </div>
                 ) : null}
 
-                {activeCluster === "projects" &&
-                selectedItem?.label === "Travel Agent Engine" ? (
+                {selectedItem?.detailUrl ? (
                   <div className="mt-5">
                     <a
-                      href="https://github.com/zhenglin0619/ma685_travel_agent"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-[15px] font-semibold tracking-wide text-white/95 hover:bg-white/15"
-                    >
-                      View in Detail
-                    </a>
-                  </div>
-                ) : null}
-
-                {activeCluster === "projects" &&
-                selectedItem?.label === "Personal Website" ? (
-                  <div className="mt-5">
-                    <a
-                      href="https://zhenglin.netlify.app/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-[15px] font-semibold tracking-wide text-white/95 hover:bg-white/15"
-                    >
-                      View in Detail
-                    </a>
-                  </div>
-                ) : null}
-
-                {activeCluster === "projects" && selectedItem?.label === "LET'S GO" ? (
-                  <div className="mt-5">
-                    <a
-                      href="https://letsgo-journal.vercel.app/"
+                      href={selectedItem.detailUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-[15px] font-semibold tracking-wide text-white/95 hover:bg-white/15"
