@@ -12,9 +12,28 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+const SITE_URL = "https://zhenglin.netlify.app";
+const TITLE = "Zhenglin's Portfolio";
+const DESCRIPTION =
+  "Personal portfolio of Zhenglin Wang, M.S. in Machine Learning and Data Science at Northwestern University";
+
+// Preview images come from opengraph-image.png and twitter-image.png in this folder.
 export const metadata: Metadata = {
-  title: "Zhenglin's Portfolio",
-  description: "Personal portfolio of Zhenglin Wang, M.S. in Machine Learning and Data Science at Northwestern University",
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: TITLE,
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
 };
 
 export default function RootLayout({
