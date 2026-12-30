@@ -267,7 +267,7 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
         details: [
           "GPA: 3.93/4.00 | Major GPA: 4.00/4.00",
           "Honors: Magna Cum Laude",
-          "Coursework: Multivariate Calculus, Linear Algebra, Differential Equations, Probability Theory, Mathematical Statistics, Real Analysis, Complex Analysis, Optimization Methods, Stochastic Processes, Advanced Statistical Analysis, Machine Learning, Data Structures, Algorithms, Database Systems",
+          "Coursework: Multivariate Calculus, Linear Algebra, Differential Equations, Probability Theory, Mathematical Statistics, Real Analysis, Complex Analysis, Optimization Methods, Stochastic Processes, Advanced Statistical Analysis, Data Structures, Algorithms, Database Systems",
         ],
       },
       {
@@ -277,7 +277,7 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
         summary: "Sep 2026 - Dec 2027",
         details: [
           "GPA: 4.00/4.00",
-          "Coursework: Machine Learning, Deep Learning, Data Engineering, Data Mining, Databases and Information Retrieval, Generative AI, Cloud Engineering, Analytics for Big Data, Natural Language Processing (NLP), Data Warehousing and Visualization",
+          "Coursework: Machine Learning, Deep Learning, Data Engineering, Data Mining, Databases & Information Retrieval, Generative AI, Analytics for Big Data, Natural Language Processing, Data Warehousing and Visualization",
         ],
       },
     ],
@@ -308,7 +308,7 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
           "Built a PostgreSQL database integrating GPU rental, device, user, and session data and automated KPI reporting with multi-table SQL queries, reducing manual reporting time by 45%",
           "Identified workload imbalances and idle capacity by analyzing utilization, temperature, and power metrics across 24 GPUs on 3 servers, informing scheduling adjustments that improved average GPU utilization by 9 percentage points",
           "Reduced metric reconciliation time by 20% through collaboration with engineers to standardize operational KPIs and implement SQL-based validation checks for cross-table data consistency",
-          "Reviewed cutting-edge LLM research papers, attended Web 3.0 and AI industry networking events to promote products, and assisted in competitive research",
+          "Conducted competitive analysis of GPU rental platforms and reviewed emerging LLM research to support product positioning and business development initiatives",
         ],
       },
       {
@@ -319,7 +319,7 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
         summary: "Sep 2025 - Dec 2025 · Boston, MA",
         details: [
           "Supported CAS MA121 Calculus for the Life and Social Sciences I, a 120-student course in the Department of Mathematics & Statistics",
-          "Led five 50-minute discussion sections each week, working through calculus concepts with students and designing exam review materials",
+          "Led five 50-minute discussion sections weekly, reinforcing core calculus concepts through guided problem-solving and developing targeted exam review materials",
           "Helped professors prepare and deliver course materials, reinforcing key concepts to support students’ understanding and exam performance",
         ],
       },
@@ -329,8 +329,8 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
         subtitle: "Data Science Practicum",
         summary: "Sep 2026 - Present · Naperville, IL",
         details: [
-          "Applied k-means clustering to client, investment, and sales engagement data across 8 Databricks tables, segmenting 22,561 advisor teams into three peer groups for targeted sales outreach",
-          "Modeled purchase propensity and net-outflow risk with logistic regression, assessing 57 AI-derived conversation features through out-of-time validation to prioritize accounts for sales and retention review",
+          "Applied k-means clustering to client, investment, and sales engagement data in Databricks, identifying advisor segments to support targeted sales outreach",
+          "Modeled purchase propensity and net-outflow risk using logistic regression and out-of-time validation to prioritize accounts for sales and retention review",
         ],
       },
     ],
@@ -346,8 +346,8 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
         subtitle: "Advisor: Professor Shlomo Ta'asan",
         summary: "Aug 2025 - Oct 2025",
         details: [
-          "Built a Python machine learning pipeline using 150,000+ flight records from Boston Logan International Airport, engineering temporal and weather features and benchmarking tree-based models with time-aware cross-validation",
-          "Applied isotonic regression to calibrate predicted probabilities and evaluated model discrimination and prediction reliability, achieving 0.94 ROC-AUC, 0.88 F1-score, and 0.087 Brier score with XGBoost",
+          "Developed a Python machine learning pipeline using 150,000+ flight records from Boston Logan International Airport, engineering temporal, operational, and weather features for flight-delay prediction",
+          "Benchmarked Random Forest, AdaBoost, and XGBoost using time-aware cross-validation, with calibrated XGBoost achieving 0.94 ROC-AUC, 0.88 F1-score, and a Brier score of 0.087",
           "Interpreted XGBoost predictions using SHAP values to quantify feature contributions, identifying wind speed and departure time as key predictors of flight-delay risk",
         ],
       },
@@ -402,10 +402,11 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
       {
         label: "Personal Website",
         detailUrl: "https://github.com/zhenglin0619/personal-web",
-        summary: "March 2026",
+        popupTitle: "Interactive Personal Portfolio Website",
+        summary: "Feb 2026 - Mar 2026",
         details: [
-          "Built and deployed a portfolio website on Netlify with Next.js, React, TypeScript, and Tailwind CSS, organizing education, experience, research, and projects into explorable sections",
-          "Designed an interactive 3D latent-space scene with React Three Fiber and Framer Motion, where visitors explore content through clustered nodes on both desktop and mobile",
+          "Built and deployed a responsive portfolio website using Next.js, React, TypeScript, and Tailwind CSS, showcasing professional experience, research, and technical projects",
+          "Designed an interactive 3D latent-space visualization using React Three Fiber and Framer Motion, enabling visitors to explore clustered content nodes across desktop and mobile devices",
           "Engineered data-driven popups powered by a single typed content config that defines each entry’s title, dates, logo, and links, so new entries need no UI changes",
         ],
       },
@@ -415,7 +416,7 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
         popupTitle: "LET’S GO: A Travel Analytics Journal App",
         summary: "June 2026 - Aug 2026",
         details: [
-          "Designed a PostgreSQL relational schema in Supabase with one-to-many relationships across trips, hotels, restaurants, and collaborator records to support structured storage and multi-table queries",
+          "Developed a full-stack travel analytics application using Next.js, TypeScript, and Supabase, designing a PostgreSQL relational schema across trips, hotels, restaurants, and collaborators",
           "Aggregated trip, hotel, and restaurant data using SQL to calculate destination counts, hotel stays, and spending metrics across 10 currencies for interactive dashboards",
           "Enforced access restrictions on trip, hotel, and restaurant records using Supabase row-level security (RLS) policies based on ownership and collaborator permissions",
           "Implemented interactive maps using Leaflet and Mapbox to visualize travel patterns across destinations and link individual trip locations to associated hotel and restaurant records",
@@ -426,9 +427,9 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
         detailUrl: "https://github.com/zhenglin0619/chicago-air-quality-analysis",
         summary: "Nov 2026 - Dec 2026",
         details: [
-          "Analyzed 10,777 hourly PM2.5 measurements across five stations and found that, among fully observed pollution episodes, those lasting at least six hours accounted for 66.3% of elevated station-hours",
-          "Quantified uncertainty in station-level PM2.5 differences using 10,000 moving-block bootstrap resamples and identified a ranking reversal in a separate sensitivity analysis restricted to 71 fully observed dates",
-          "Measured cross-station pollution synchrony using site-specific 90th-percentile thresholds, finding simultaneous exceedances at all five stations in 26.3% of fully observed hours with at least one exceedance",
+          "Built an automated Python data pipeline orchestrated with Apache Airflow and containerized with Docker, processing 10,777 hourly PM2.5 measurements across five Chicago monitoring stations",
+          "Quantified uncertainty in station-level PM2.5 differences using 10,000 moving-block bootstrap resamples, identifying a ranking reversal through sensitivity analysis across 71 fully observed dates",
+          "Deployed an interactive Streamlit dashboard to visualize pollution trends, station-level differences, and cross-station synchrony, enabling exploration of winter air quality patterns",
         ],
       },
     ],
