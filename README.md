@@ -1,4 +1,4 @@
-# Zhenglin Wang · Personal Portfolio
+# Interactive Personal Portfolio Website
 
 **Live site:** [zhenglin.netlify.app](https://zhenglin.netlify.app/)
 
