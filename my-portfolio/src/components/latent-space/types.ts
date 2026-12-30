@@ -9,13 +9,3 @@ export type Palette = {
   primaryDim: string;
   secondaryDim: string;
 };
-
-export type ClusterInfo = {
-  id: ClusterId;
-  title: string;
-  tagline: string;
-  // Camera destination anchor for the cluster.
-  // These are used only by the MVP scene; later iterations can refine them.
-  cameraOffset: [number, number, number];
-};
-
