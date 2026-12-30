@@ -14,7 +14,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Zhenglin's Portfolio",
-  description: "Personal portfolio of Zhenglin Wang - Applied Mathematics & Computer Science at Boston University",
+  description: "Personal portfolio of Zhenglin Wang, M.S. in Machine Learning and Data Science at Northwestern University",
 };
 
 export default function RootLayout({
