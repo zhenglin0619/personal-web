@@ -66,6 +66,7 @@ const MUSIC_AUDIO_VOLUME = 0.2;
 /** Movies for the Interests → Movies carousel. */
 const MOVIE_PICKS: Array<{
   title: string;
+  /** Image path; an .mp4 plays as a silent looping clip. */
   image?: string;
   description?: string;
   /** When both set, opening phrase is italic; remainder is normal (for descriptions). */
@@ -79,7 +80,7 @@ const MOVIE_PICKS: Array<{
     title: "The Avengers (2012)",
     titleItalicLead: "The Avengers",
     titleRest: " (2012)",
-    image: "/movies/avengers.gif",
+    image: "/movies/avengers.mp4",
     descriptionItalicLead: "The Avengers",
     descriptionRest:
       " is a Marvel superhero film directed by Joss Whedon. It brings together Iron Man, Captain America, Thor, Hulk, Black Widow, and Hawkeye as they unite to stop Loki's invasion of Earth. Blending humor, action, and teamwork, it became a landmark blockbuster in modern superhero cinema.",
@@ -828,7 +829,18 @@ export default function LatentSpaceShell() {
                         <ChevronLeft className="h-6 w-6" />
                       </button>
                       <div className="flex-1 flex flex-col justify-center items-center gap-3 md:gap-4 max-w-5xl w-full min-w-0">
-                        {MOVIE_PICKS[movieIndex].image ? (
+                        {MOVIE_PICKS[movieIndex].image?.endsWith(".mp4") ? (
+                          <video
+                            key={MOVIE_PICKS[movieIndex].image}
+                            src={MOVIE_PICKS[movieIndex].image}
+                            aria-label={MOVIE_PICKS[movieIndex].title}
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            className="max-w-[min(550px,96vw)] w-full rounded-lg border-2 border-white/25 object-cover aspect-video"
+                          />
+                        ) : MOVIE_PICKS[movieIndex].image ? (
                           <>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
