@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, FileText, Github, Linkedin, Mail, Pause, Play, User } from "lucide-react";
 import LatentSpaceScene from "./LatentSpaceScene";
-import type { ClusterId, Palette } from "./types";
+import type { ClusterId } from "./types";
 
 /** Artists for the Interests → Music carousel. */
 const MUSIC_ARTISTS: Array<{ name: string; image?: string; description?: string; audioSrc?: string }> = [
@@ -159,12 +159,28 @@ const CONTACT_BAR = {
   resume: "/wang_zhenglin_resume.pdf",
 };
 
-const DEFAULT_PALETTE: Palette = {
-  primary: "#0070f3",
-  secondary: "#00ff41",
-  primaryDim: "#0048a8",
-  secondaryDim: "#007e2a",
-};
+/** Turns `[text](url)` inside a bullet point into a link that opens in a new tab. */
+function renderDetail(text: string): ReactNode[] {
+  const parts: ReactNode[] = [];
+  let last = 0;
+  for (const match of text.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)) {
+    parts.push(text.slice(last, match.index));
+    parts.push(
+      <a
+        key={match.index}
+        href={match[2]}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline decoration-white/75 underline-offset-2 hover:text-white"
+      >
+        {match[1]}
+      </a>,
+    );
+    last = match.index + match[0].length;
+  }
+  parts.push(text.slice(last));
+  return parts;
+}
 
 /** Logos that can appear next to a popup title. `gap` is the space between title and logo. */
 const LOGOS = {
@@ -227,10 +243,12 @@ type ClusterContent = {
     subtitleNote?: string;
     /** Line under the subtitle (dates, location). */
     summary?: string;
-    /** Bullet points. */
+    /** Bullet points. Write `[text](url)` to link part of a bullet. */
     details?: string[];
-    /** Opens in a new tab from a "View in Detail" button. */
+    /** Opens in a new tab from a button under the bullet points. */
     detailUrl?: string;
+    /** Button text; defaults to "View in Detail". */
+    detailLabel?: string;
   }>;
 };
 
@@ -240,6 +258,8 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
     itemNodes: [
       {
         label: "Boston University",
+        detailUrl: "/honors_thesis.pdf",
+        detailLabel: "Navigate to the Honors Thesis",
         logo: "bostonUniversity",
         subtitle: "Bachelor of Arts in Applied Mathematics with Honors",
         subtitleNote: " and Minor in Computer Science",
@@ -320,6 +340,8 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
     itemNodes: [
       {
         label: "Flight Delay Prediction",
+        detailUrl: "https://dl.acm.org/doi/10.1145/3786484.3786539",
+        detailLabel: "Navigate to the Publication",
         popupTitle: "Flight Delay Prediction with Tree Models",
         subtitle: "Advisor: Professor Shlomo Ta'asan",
         summary: "Aug 2025 - Oct 2025",
@@ -339,7 +361,7 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
           "Designed a Reliability-Weighted All-Neighbors (RWAN) framework that replaces hard majority voting with a soft weighting scheme based on both distance and observation reliability",
           "Analyzed methodological strengths and limitations, including robustness, interpretability, computational tradeoffs, and sensitivity to model assumptions",
           "Implemented experiments and visualizations in R, and documented methodology, results, and theoretical motivation in a formal research thesis",
-          "Delivered a 15-minute presentation at the MAA Northeastern Section academic conference at Sacred Heart University, titled \"A Noise-Resistant k-Nearest Neighbors Classification\"",
+          "Delivered a 15-minute presentation at the [MAA Northeastern Section](https://www.northeastern.maa.org/fall2025) academic conference at Sacred Heart University, titled \"[A Noise-Resistant k-Nearest Neighbors Classification](/maa_ppt.pdf)\"",
         ],
       },
       {
@@ -352,7 +374,7 @@ const clusterContent: Record<ClusterId, ClusterContent> = {
           "Formulated an adaptive coverage objective based on diffusion-space density estimation and greedy optimization, providing a geometry-aware alternative to conventional random initialization methods",
           "Implemented the full algorithmic pipeline in R, and applied techniques from spectral graph theory, manifold learning, and optimization to construct representative and nonredundant initial centroids that better capture intrinsic data geometry",
           "Conducted extensive experimental studies on healthcare and behavioral datasets, demonstrating improved cluster quality, stability, and downstream predictive performance, and developed extensions for post-clustering classification and regression using cluster-derived latent variables",
-          "Delivered a 15-minute presentation at the Hudson River Undergraduate Mathematics Conference at Vassar College, titled \"Diffusion-Map Density Coverage Initialization for k-Means Clustering\"",
+          "Delivered a 15-minute presentation at the [Hudson River Undergraduate Mathematics Conference](https://www.northeastern.maa.org/events/lcail7s16gppbm6nnm0d7vz8p45wjy) at Vassar College, titled \"[Diffusion-Map Density Coverage Initialization for k-Means Clustering](/hrumc_ppt.pdf)\"",
         ],
       },
     ],
@@ -449,7 +471,6 @@ const clusterNodes: Array<{ id: ClusterId; nodeClassName: string; label: string 
   },
 ];
 
-type CSSVarStyle = CSSProperties & Record<`--${string}`, string>;
 
 export default function LatentSpaceShell() {
   const [activeCluster, setActiveCluster] = useState<ClusterId | null>(null);
@@ -465,16 +486,6 @@ export default function LatentSpaceShell() {
   const musicAudioRef = useRef<HTMLAudioElement>(null);
   /** Scales 3D point-cloud spread (cluster spatial size). */
   const [clusterSpread, setClusterSpread] = useState(1.25);
-
-  const cssVars = useMemo(() => {
-    return {
-      "--accent-blue": DEFAULT_PALETTE.primary,
-      "--accent-green": DEFAULT_PALETTE.secondary,
-      "--accent-blue-dim": DEFAULT_PALETTE.primaryDim,
-      "--accent-green-dim": DEFAULT_PALETTE.secondaryDim,
-      background: "var(--background)",
-    } satisfies CSSVarStyle;
-  }, []);
 
   const effectiveCluster = activeCluster ?? "education";
   const activeContent = clusterContent[effectiveCluster];
@@ -522,7 +533,7 @@ export default function LatentSpaceShell() {
   const thumbLeftPct = 5 + clusterSpreadPct * 90;
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden" style={cssVars}>
+    <div className="relative w-screen h-screen overflow-hidden" style={{ background: "var(--background)" }}>
       <div
         className="absolute inset-0"
         onClick={() => {
@@ -533,7 +544,6 @@ export default function LatentSpaceShell() {
       >
         <LatentSpaceScene
           activeCluster={activeCluster}
-          palette={DEFAULT_PALETTE}
           clusterSpreadMultiplier={clusterSpread}
         />
       </div>
@@ -1126,138 +1136,9 @@ export default function LatentSpaceShell() {
                 {activeContent.itemNodes[selectedItemIndex].details ? (
                   <ul className="mt-4 space-y-2 text-[15px] leading-relaxed text-white/90 list-disc list-inside">
                     {activeContent.itemNodes[selectedItemIndex].details?.map((detail) => (
-                      <li key={detail}>
-                        {detail.includes("MAA Northeastern Section") &&
-                        detail.includes("A Noise-Resistant k-Nearest Neighbors Classification") ? (
-                          <>
-                            {detail.split("MAA Northeastern Section")[0]}
-                            <a
-                              href="https://www.northeastern.maa.org/fall2025"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="underline decoration-white/75 underline-offset-2 hover:text-white"
-                            >
-                              MAA Northeastern Section
-                            </a>
-                            {detail
-                              .split("MAA Northeastern Section")[1]
-                              .split("A Noise-Resistant k-Nearest Neighbors Classification")[0]}
-                            <a
-                              href="/maa_ppt.pdf"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="underline decoration-white/75 underline-offset-2 hover:text-white"
-                            >
-                              A Noise-Resistant k-Nearest Neighbors Classification
-                            </a>
-                            {
-                              detail
-                                .split("MAA Northeastern Section")[1]
-                                .split("A Noise-Resistant k-Nearest Neighbors Classification")[1]
-                            }
-                          </>
-                        ) : detail.includes("MAA Northeastern Section") ? (
-                          <>
-                            {detail.split("MAA Northeastern Section")[0]}
-                            <a
-                              href="https://www.northeastern.maa.org/"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="underline decoration-white/75 underline-offset-2 hover:text-white"
-                            >
-                              MAA Northeastern Section
-                            </a>
-                            {detail.split("MAA Northeastern Section")[1]}
-                          </>
-                        ) : detail.includes("Hudson River Undergraduate Mathematics Conference") &&
-                        detail.includes("Diffusion-Map Density Coverage Initialization for k-Means Clustering") ? (
-                          <>
-                            {detail.split("Hudson River Undergraduate Mathematics Conference")[0]}
-                            <a
-                              href="https://www.northeastern.maa.org/events/lcail7s16gppbm6nnm0d7vz8p45wjy"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="underline decoration-white/75 underline-offset-2 hover:text-white"
-                            >
-                              Hudson River Undergraduate Mathematics Conference
-                            </a>
-                            {detail
-                              .split("Hudson River Undergraduate Mathematics Conference")[1]
-                              .split("Diffusion-Map Density Coverage Initialization for k-Means Clustering")[0]}
-                            <a
-                              href="/hrumc_ppt.pdf"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="underline decoration-white/75 underline-offset-2 hover:text-white"
-                            >
-                              Diffusion-Map Density Coverage Initialization for k-Means Clustering
-                            </a>
-                            {
-                              detail
-                                .split("Hudson River Undergraduate Mathematics Conference")[1]
-                                .split("Diffusion-Map Density Coverage Initialization for k-Means Clustering")[1]
-                            }
-                          </>
-                        ) : detail.includes("Hudson River Undergraduate Mathematics Conference") ? (
-                          <>
-                            {detail.split("Hudson River Undergraduate Mathematics Conference")[0]}
-                            <a
-                              href="https://www.northeastern.maa.org/events/lcail7s16gppbm6nnm0d7vz8p45wjy"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="underline decoration-white/75 underline-offset-2 hover:text-white"
-                            >
-                              Hudson River Undergraduate Mathematics Conference
-                            </a>
-                            {detail.split("Hudson River Undergraduate Mathematics Conference")[1]}
-                          </>
-                        ) : detail.includes("A Noise-Resistant k-Nearest Neighbors Classification") ? (
-                          <>
-                            {detail.split("A Noise-Resistant k-Nearest Neighbors Classification")[0]}
-                            <a
-                              href="/maa_ppt.pdf"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="underline decoration-white/75 underline-offset-2 hover:text-white"
-                            >
-                              A Noise-Resistant k-Nearest Neighbors Classification
-                            </a>
-                            {detail.split("A Noise-Resistant k-Nearest Neighbors Classification")[1]}
-                          </>
-                        ) : (
-                          detail
-                        )}
-                      </li>
+                      <li key={detail}>{renderDetail(detail)}</li>
                     ))}
                   </ul>
-                ) : null}
-
-                {activeCluster === "education" &&
-                selectedItem?.label === "Boston University" ? (
-                  <div className="mt-5">
-                    <a
-                      href="/honors_thesis.pdf"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-[15px] font-semibold tracking-wide text-white/95 hover:bg-white/15"
-                    >
-                      Navigate to the Honors Thesis
-                    </a>
-                  </div>
-                ) : null}
-
-                {activeCluster === "research" &&
-                selectedItem?.label === "Flight Delay Prediction" ? (
-                  <div className="mt-5">
-                    <a
-                      href="https://dl.acm.org/doi/10.1145/3786484.3786539"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-[15px] font-semibold tracking-wide text-white/95 hover:bg-white/15"
-                    >
-                      Navigate to the Publication
-                    </a>
-                  </div>
                 ) : null}
 
                 {selectedItem?.detailUrl ? (
@@ -1268,7 +1149,7 @@ export default function LatentSpaceShell() {
                       rel="noopener noreferrer"
                       className="inline-flex items-center rounded-md border-2 border-white/40 bg-black/50 px-4 py-2 text-[15px] font-semibold tracking-wide text-white/95 hover:bg-white/15"
                     >
-                      View in Detail
+                      {selectedItem.detailLabel ?? "View in Detail"}
                     </a>
                   </div>
                 ) : null}

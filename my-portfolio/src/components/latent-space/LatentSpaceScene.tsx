@@ -1,16 +1,18 @@
 "use client";
 
-import type { ClusterId, Palette } from "./types";
+import type { ClusterId } from "./types";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 
 type Props = {
   activeCluster: ClusterId | null;
-  palette: Palette;
   /** Multiplier for point-cloud spread (cluster “size” in space). Default 1. */
   clusterSpreadMultiplier?: number;
 };
+
+/** Color of the faint background point cloud. */
+const BACKGROUND_POINT_COLOR = "#0048a8";
 
 type PointsRefs = Record<ClusterId, THREE.Points | null>;
 
@@ -210,7 +212,7 @@ function applyPointFlicker(geometry: THREE.BufferGeometry, t: number) {
   alphaAttr.needsUpdate = true;
 }
 
-function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: Props) {
+function SceneContent({ activeCluster, clusterSpreadMultiplier = 1 }: Props) {
   const groupRef = useRef<THREE.Group | null>(null);
   const bgPointsRef = useRef<THREE.Points | null>(null);
 
@@ -274,10 +276,9 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
     [bgGeometry, clusterGeometries],
   );
 
-  // Materials depend on palette (mood toggle).
   const { bgMat, mats } = useMemo(() => {
     const bgMatLocal = new THREE.PointsMaterial({
-      color: palette.primaryDim,
+      color: BACKGROUND_POINT_COLOR,
       size: 0.03,
       transparent: true,
       opacity: 0.22,
@@ -298,7 +299,7 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
         interests: makeClusterPointsMaterial(clusterColors.interests, clusterCenters.interests),
       } satisfies Record<ClusterId, THREE.ShaderMaterial>,
     };
-  }, [palette]);
+  }, []);
 
   const tmpLookAt = useMemo(() => new THREE.Vector3(0, 0, 0), []);
   const tmpCam = useMemo(() => new THREE.Vector3(0, 0, 0), []);
@@ -497,7 +498,6 @@ function SceneContent({ activeCluster, palette, clusterSpreadMultiplier = 1 }: P
 
 export default function LatentSpaceScene({
   activeCluster,
-  palette,
   clusterSpreadMultiplier = 1,
 }: Props) {
   // Keep R3F props stable; otherwise re-creating inline objects can cause camera resets/jumps.
@@ -520,7 +520,6 @@ export default function LatentSpaceScene({
     >
       <SceneContent
         activeCluster={activeCluster}
-        palette={palette}
         clusterSpreadMultiplier={clusterSpreadMultiplier}
       />
     </Canvas>
