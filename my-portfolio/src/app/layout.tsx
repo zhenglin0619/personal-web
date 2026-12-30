@@ -13,7 +13,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const SITE_URL = "https://zhenglin.netlify.app";
-const TITLE = "Zhenglin's Portfolio";
+const TITLE = "Zhenglin Wang | Portfolio";
 const DESCRIPTION =
   "Personal portfolio of Zhenglin Wang, M.S. in Machine Learning and Data Science at Northwestern University";
 
